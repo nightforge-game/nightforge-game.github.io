@@ -1461,7 +1461,7 @@ const rtype=()=>TYPES[Math.floor(Math.random()*TYPES.length)];
 
 const KEY="night-forge-sword-v1";
 // a record carried over from the old address (#move=...). Only taken when this address has none yet; numbers are forced to numbers
-try{const m=location.hash.match(/^#move=(.+)$/);if(m){if(!localStorage.getItem(KEY)){const o=JSON.parse(decodeURIComponent(m[1])),n=x=>Number(x)||0;
+try{const m=location.hash.match(/^#move=(.+)$/);if(m){let had=null;try{had=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}if(!had||!had.best&&!(had.st&&had.st.tries)){const o=JSON.parse(decodeURIComponent(m[1])),n=x=>Number(x)||0;
   if(o&&typeof o.gold=="number"){const st={};Object.keys(o.st||{}).forEach(k=>st[k]=n(o.st[k]));
    localStorage.setItem(KEY,JSON.stringify({v:o.v===2?2:o.v===3?3:1,gold:n(o.gold),frags:n(o.frags),charms:n(o.charms),dcharms:n(o.dcharms),luck:n(o.luck),best:n(o.best),streak:n(o.streak),L:n(o.L),
     bless:!!o.bless,useCharm:o.useCharm!==false,sound:o.sound!==false,cur:o.cur,slots:o.slots,tool:o.tool,codex:o.codex,seen:o.seen,st}))}}
