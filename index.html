@@ -8,8 +8,8 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="밤의 대장간">
 <meta property="og:description" content="탭 한 번으로 무기를 강화해요. 너는 몇 강까지 갈 수 있어?">
-<meta property="og:image" content="https://minsu-go.github.io/night-forge/thumb.png">
-<meta property="og:url" content="https://minsu-go.github.io/night-forge/">
+<meta property="og:image" content="https://nightforge-game.github.io/thumb.png">
+<meta property="og:url" content="https://nightforge-game.github.io/">
 <meta name="claude:search" content="탭 한 번으로 무기를 +1씩 강화하는 휴대폰용 강화 게임이에요. 검, 창, 도끼, 망치, 활 중 하나가 무작위로 나오고, 집게로 잡은 무기를 모루 위에 눕혀 달군 뒤 망치로 내려치고, 끝나면 무기를 띄워 결과를 보여줘요. 단계가 오를수록 확률이 떨어지고 실패하면 유지, 하락, 파괴될 수 있으며, 무기를 팔거나 5칸 보관소에 넣어 둘 수 있어요. 어두운 대장간 화면의 강화 시뮬레이터, 클리커 게임이에요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
@@ -1460,6 +1460,12 @@ const pct=x=>Math.round(x*100)+"%";
 const rtype=()=>TYPES[Math.floor(Math.random()*TYPES.length)];
 
 const KEY="night-forge-sword-v1";
+// a record carried over from the old address (#move=...). Only taken when this address has none yet; numbers are forced to numbers
+try{const m=location.hash.match(/^#move=(.+)$/);if(m){if(!localStorage.getItem(KEY)){const o=JSON.parse(decodeURIComponent(m[1])),n=x=>Number(x)||0;
+  if(o&&typeof o.gold=="number"){const st={};Object.keys(o.st||{}).forEach(k=>st[k]=n(o.st[k]));
+   localStorage.setItem(KEY,JSON.stringify({v:o.v===2?2:o.v===3?3:1,gold:n(o.gold),frags:n(o.frags),charms:n(o.charms),dcharms:n(o.dcharms),luck:n(o.luck),best:n(o.best),streak:n(o.streak),L:n(o.L),
+    bless:!!o.bless,useCharm:o.useCharm!==false,sound:o.sound!==false,cur:o.cur,slots:o.slots,tool:o.tool,codex:o.codex,seen:o.seen,st}))}}
+ history.replaceState(null,"",location.pathname)}}catch(e){}
 const freshSeen=()=>{const o={};TYPES.forEach(t=>o[t]=[true]);return o};
 const freshCodex=()=>{const o={};TYPES.forEach(t=>{o[t]={};ATTRS.forEach(a=>o[t][a]=[])});return o};
 const fresh=()=>({v:3,tool:null,codex:freshCodex(),gold:2000,frags:0,charms:0,cur:{t:"sword",L:0,a:null},slots:[null,null,null,null,null],best:0,seen:freshSeen(),bless:false,useCharm:true,dcharms:0,luck:0,sound:true,streak:0,st:{tries:0,succ:0,breaks:0,sold:0,maxSale:0,saved:0}});
@@ -1588,7 +1594,7 @@ async function rackTap(i){if(busy)return;audio();sellArm=0;
 // ---------- brag card: a picture to send to friends ----------
 let dlNS=null,bragBlob=null,bragURL="";
 try{const u=window.claude&&window.claude.use&&window.claude.use("downloads");if(u&&u.then)u.then(ns=>{dlNS=ns;bragUI()}).catch(()=>{})}catch(e){}
-const NFC=window.NF_CONFIG||{},GAME_URL=(NFC.siteUrl||"").trim()||location.href.split("#")[0].split("?")[0];
+const NFC=window.NF_CONFIG||{},GAME_URL=location.hostname=="nightforge-game.github.io"?"https://nightforge-game.github.io/":(NFC.siteUrl||"").trim()||location.href.split("#")[0].split("?")[0];
 let kakaoOK=false;try{if(window.Kakao&&(NFC.kakaoKey||"").trim()){if(!Kakao.isInitialized())Kakao.init(NFC.kakaoKey.trim());kakaoOK=Kakao.isInitialized()}}catch(e){kakaoOK=false}
 const bragLink=()=>bragText()+" 여기서 바로 해 볼 수 있어: "+GAME_URL;
 const bragText=()=>{const w=S.cur;return"밤의 대장간에서 +"+w.L+" "+wn(w)+" 완성! 내 최고 기록은 +"+S.best+". 너는 몇 강까지 가봤어?"};
