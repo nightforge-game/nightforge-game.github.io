@@ -174,6 +174,15 @@ tr.cur td{color:var(--gold);font-weight:700}
 .slot button.gold{color:var(--gold)}
 .slot button.arm{background:#4a3405}
 .buy button:disabled,.slot button:disabled{opacity:.4}
+.stonePick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.stonePick button{min-height:44px;border-radius:12px;background:#241812;border:1px solid var(--line);font-weight:800;font-size:14px}
+.stonePick button.on{border-width:2px;background:#3a2a1a}
+.stonePick button:disabled{opacity:.35}
+.stonePick small{display:block;font-size:10px;font-weight:700;color:#ffd27a}
+#luck{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;color:var(--dim)}
+#luck[hidden]{display:none}
+#luck i{flex:1;height:6px;border-radius:9px;background:#2a1d16;overflow:hidden;position:relative}
+#luck i b{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#7ad06a,#ffe26a);transition:width .4s}
 .slot .pic{width:36px;height:72px;flex:none;display:flex;align-items:center;justify-content:center}
 .slot .pic svg{height:72px;width:auto;overflow:visible}
 .slot.empty{border-style:dashed;color:var(--dim);justify-content:center;min-height:60px}
@@ -221,10 +230,11 @@ tr.cur td{color:var(--gold);font-weight:700}
   <div id="info">
     <div id="lvline"><span id="lv">+0</span><span id="name">녹슨 철검</span><span id="attr" hidden></span><button id="bragBtn">자랑하기</button></div>
     <div id="odds"></div>
+    <div id="luck" hidden><span>행운 게이지</span><i><b id="luckBar"></b></i><span id="luckTxt"></span></div>
   </div>
   <div class="opts">
     <button class="opt" id="bless"><strong>축복의 숫돌</strong><span id="blessTxt">성공률 +10%</span></button>
-    <button class="opt charmOpt" id="charmOpt"><strong>파괴 방지 부적</strong><span id="charmTxt">0개</span></button>
+    <button class="opt charmOpt" id="charmOpt"><strong>부적</strong><span id="charmTxt">0개</span></button>
     <button class="opt toolOpt" id="toolOpt"><strong>강화망치</strong><span id="toolTxt">없음</span></button>
   </div>
   <button id="go">강화하기<small id="goCost">비용 50G</small></button>
@@ -282,10 +292,22 @@ tr.cur td{color:var(--gold);font-weight:700}
 <div class="sheet" id="shop" hidden><div class="card">
   <button class="close" data-close="shop">닫기</button>
   <h2>상점</h2>
-  <p>부적은 강화가 파괴로 끝날 때만 한 장씩 깨지며, 무기를 한 단계 하락으로 지켜줘요.</p>
+  <h3>파괴 방지 부적</h3>
+  <p>강화가 파괴로 끝날 때만 한 장씩 깨지며, 무기를 한 단계 하락으로 지켜줘요.</p>
   <div class="buy"><div><b>파괴 방지 부적 1장</b>골드로 사기</div><button id="buyG"></button></div>
   <div class="buy"><div><b>파괴 방지 부적 1장</b>부서진 무기 조각으로 만들기</div><button id="buyF"></button></div>
-  <p style="margin-top:14px">무기가 부서지면 단계×2 만큼 조각이 남아요. 축복의 숫돌은 켜 두면 매번 강화 비용의 2배를 더 내고 성공률이 10% 올라가요.</p>
+  <h3>하락 방지 부적</h3>
+  <p>강화가 하락으로 끝날 때 한 장씩 깨지며, 단계를 그대로 지켜줘요.</p>
+  <div class="buy"><div><b>하락 방지 부적 1장</b>골드로 사기</div><button id="buyDG"></button></div>
+  <div class="buy"><div><b>하락 방지 부적 1장</b>부서진 무기 조각으로 만들기</div><button id="buyDF"></button></div>
+  <h3>속성 변환석</h3>
+  <p id="stoneHint">들고 있는 무기의 속성을 원하는 속성으로 바꿔요. 단계와 모양 단계는 그대로예요. 강화망치와 같은 속성으로 맞추면 공명할 수 있어요.</p>
+  <div id="stonePick" class="stonePick"></div>
+  <div class="buy"><div><b id="stoneWhat">속성을 골라 주세요</b>골드로 바꾸기</div><button id="stoneG"></button></div>
+  <div class="buy"><div><b>같은 속성 변환</b>부서진 무기 조각으로 바꾸기</div><button id="stoneF"></button></div>
+  <h3>행운 게이지</h3>
+  <p>강화에 실패할 때마다 다음 성공률이 2%씩, 최대 10%까지 쌓여요. 성공하면 다시 0이 돼요. 따로 살 필요 없이 늘 켜져 있어요.</p>
+  <p style="margin-top:14px">두 부적은 강화 화면의 부적 칸을 눌러 함께 켜고 끌 수 있어요. 무기가 부서지면 단계×2 만큼 조각이 남아요. 축복의 숫돌은 켜 두면 매번 강화 비용의 2배를 더 내고 성공률이 10% 올라가요.</p>
 </div></div>
 
 <div class="sheet" id="code" hidden><div class="card">
@@ -323,7 +345,7 @@ tr.cur td{color:var(--gold);font-weight:700}
   <div class="scroll"><table class="lin" id="lineage"></table></div>
   <p id="linNote" class="cnote"></p>
   <h3 id="oddsHead">단계별 확률과 가격</h3>
-  <p>여섯 무기 모두 같은 확률과 가격이에요. 무속성 무기는 표의 파괴 확률이 절반으로 줄고 그만큼 하락으로 가요. 유지·하락·파괴는 실패했을 때 나뉘는 비율이에요. 표의 성공률은 기본값이고, 축복의 숫돌(+10%)과 강화망치(최대 +15%)가 더해져요. 같은 속성 +10 이상 망치로 공명하면 파괴가 40% 더 줄고, 성공할 때 5~15% 확률로 +2가 돼요.</p>
+  <p>여섯 무기 모두 같은 확률과 가격이에요. 무속성 무기는 표의 파괴 확률이 절반으로 줄고 그만큼 하락으로 가요. 유지·하락·파괴는 실패했을 때 나뉘는 비율이에요. 표의 성공률은 기본값이고, 축복의 숫돌(+10%)과 강화망치(최대 +15%)가 더해져요. 같은 속성 +10 이상 망치로 공명하면 파괴가 40% 더 줄고, 성공할 때 10~15% 확률로 +2가 돼요. 실패할 때마다 행운 게이지가 2%씩(최대 10%) 쌓여 다음 성공률에 더해지고, 성공하면 0이 돼요. 하락 방지 부적이 있으면 하락 대신 단계가 그대로예요.</p>
   <div class="scroll"><table id="oddsTbl"><thead><tr><th>단계</th><th>성공</th><th>유지</th><th>하락</th><th>파괴</th><th>비용</th><th>판매가</th></tr></thead><tbody id="tbl"></tbody></table></div>
   <button id="reset">처음부터 다시 하기</button>
 </div></div>
@@ -374,7 +396,17 @@ function edgeMul(a,u,t){if(!a||t<2)return 1;const k=(t-1)/5;let f=0;
 const f1=n=>(+n).toFixed(1);
 const diamond=(x,y,r,fill,i)=>'<path class="rune" style="animation-delay:'+(i*.2)+'s" d="M'+f1(x)+','+f1(y-r)+' L'+f1(x+r*.75)+','+f1(y)+' L'+f1(x)+','+f1(y+r)+' L'+f1(x-r*.75)+','+f1(y)+' Z" fill="'+fill+'"/>';
 const wrapLines=(x,y,w,n,col)=>{let s="";for(let i=0;i<n;i++)s+='<line x1="'+x+'" y1="'+(y+i*8)+'" x2="'+(x+w)+'" y2="'+(y+5+i*8)+'" stroke="'+col+'" stroke-width="2" stroke-opacity=".75"/>';return s};
-const gemAt=(x,y,r,id,c)=>'<circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="'+f1(r)+'" fill="url(#'+id+'m)" stroke="'+c("edge")+'" stroke-width=".8"/>';
+// a cut gem: metal setting, four prongs, eight crown facets, a table, an inner glow in the weapon's own colour and a highlight (Dec 26)
+const gemAt=(x,y,r,id,c)=>{const R=r*1.18,O=(rr,o)=>Array.from({length:8},(_,k)=>{const a=(k+o)*Math.PI/4;return[x+rr*Math.cos(a),y+rr*Math.sin(a)]}),pp=a=>a.map(q=>f1(q[0])+","+f1(q[1])).join(" "),
+  g=O(R,.5),t=O(R*.52,.5),ln=Math.max(.25,R*.05).toFixed(2),gold=c("guard")||c("edge");let s='<g class="gem">';
+ s+='<circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="'+f1(R+Math.max(.9,R*.2))+'" fill="'+gold+'" stroke="'+c("edge")+'" stroke-width=".6"/>';
+ for(let k=0;k<8;k++){const q=pp([g[k],g[(k+1)%8],t[(k+1)%8],t[k]]);s+='<polygon points="'+q+'" fill="url(#'+id+'m)" stroke="#000" stroke-opacity=".35" stroke-width="'+ln+'"/>';
+  const sh=[.3,.18,.05,0,0,.1,.22,.34][k],li=[0,0,.12,.24,.3,.14,0,0][k];if(sh)s+='<polygon points="'+q+'" fill="#000" fill-opacity="'+sh+'"/>';if(li)s+='<polygon points="'+q+'" fill="#fff" fill-opacity="'+li+'"/>'}
+ s+='<polygon points="'+pp(t)+'" fill="url(#'+id+'m)" stroke="#000" stroke-opacity=".3" stroke-width="'+ln+'"/><polygon points="'+pp(t)+'" fill="#fff" fill-opacity=".14"/>';
+ s+='<circle cx="'+f1(x)+'" cy="'+f1(y)+'" r="'+f1(R*.3)+'" fill="'+(()=>{const g=c("gem")||"";return /^#[0-9a-f]{6}$/i.test(g)?mix(g,"#ffffff",.5):g})()+'" fill-opacity=".95"/>';
+ s+='<polygon points="'+pp([[x-R*.62,y-R*.16],[x-R*.32,y-R*.62],[x-R*.14,y-R*.52],[x-R*.46,y-R*.06]])+'" fill="#fff" fill-opacity=".85"/>';
+ [1,3,5,7].forEach(k=>{const a=k*Math.PI/4,cs=Math.cos(a),sn=Math.sin(a),w=Math.max(.5,R*.16),P=(rr,o)=>[x+rr*cs-o*sn,y+rr*sn+o*cs];s+='<polygon points="'+pp([P(R+Math.max(.9,R*.2),w*1.2),P(R*.9,w*.7),P(R*.78,0),P(R*.9,-w*.7),P(R+Math.max(.9,R*.2),-w*1.2)])+'" fill="'+gold+'" stroke="'+c("edge")+'" stroke-width=".4"/>'});
+ return s+'</g>'};
 const poly=(pts)=>"M"+pts.map(p=>f1(p[0])+","+f1(p[1])).join(" L")+" Z";
 
 const DRAW={
@@ -785,6 +817,68 @@ SIGN.sword.ice={n:"만년빙의 검",ne:1,ni:1,p:[B(SYM([[0,10],[12,42],[11,238]
   // icicles hanging under the guard
   [-24,-15,15,24].forEach((x,k)=>{const l=14+st*3+(k%3==0?-4:6);add("frost",[[60+x-4,261],[60+x+4,261],[60+x+1.6,261+l*.6],[60+x,261+l],[60+x-1.8,261+l*.55]],.08)});
   for(let k=0;k<2+st;k++){const x=60+(k%2?1:-1)*(5+k%3*2),y=232-k*27,r=2.6+st*.25;add("rime",RING(x,y,r,r,12,2),.16)}}};
+// 6b) ice sword: twin swords, two separate straight swords, one for each hand, each with its own blade, guard, grip and pommel (Dec 26 request; replaces 만년빙의 검)
+SIGN.sword.ice={n:"빙결 쌍검",tn:"쌍검",own:.03,wide:1,mk:[60,160],grip:300,cy:250,nc:1,ni:1,ne:1,bare:1,p:[],
+ deco(st,add,gem,push){const len=148+st*8,gy=250,ang=8*Math.PI/180;
+  [-1,1].forEach(k=>{const cx=60+k*31,c=Math.cos(ang*k),sn=Math.sin(ang*k),T=p=>[cx+p[0]*c-p[1]*sn,gy+p[0]*sn+p[1]*c],TP=a=>a.map(T);
+   const A=(kind,pts,dep)=>add(kind,TP(pts),dep),F=(m,pts,th)=>push({k:"wheel",m,th,off:0,pts:TP(pts)});
+   // a straight double-edged blade with a long point
+   const hw=6.2+st*.3;const nr=4.2,nc=-15,notch=q=>Array.from({length:9},(_,j)=>{const an=-Math.PI/2+Math.PI*j/8;return[q*(hw+.2-nr*Math.cos(an)),nc+nr*Math.sin(an)]}),side=q=>[[q*hw,-len+34],[q*hw,nc-nr-.2],...notch(q),[q*hw*.7,nc+nr+2],[q*hw*.66,0]];
+   push({k:"blade",c:"ice",edge:[.028,6],pts:TP([[0,-len],[hw*.8,-len+18],...side(1),...side(-1).reverse(),[-hw*.8,-len+18]])});
+   // a ridge down the middle of the blade
+   A("core",BAND([[0,-len+20,.5],[0,-len+60,1.3],[0,-30,1.6],[0,-6,1.2]]),.032);
+   for(let n=0;n<Math.min(3,st);n++){const y=-24-n*38,r=1.7+st*.22;A("rime",RING(0,y,r,r,12,2),.04)}
+   // its own guard: a short bar with a diamond at each end and a prong hanging below
+   F("chrome",[[-12,-3],[12,-3],[15,0],[12,4],[-12,4],[-15,0]],.14);
+   [-1,1].forEach(q=>{F("chrome",[[q*14,-1],[q*18.5,-6],[q*23,-1],[q*18.5,5]],.16);F("chrome",[[q*7,4],[q*10,12+st],[q*4.5,6]],.12)});
+   F("chrome",[[0,-9],[6,-2],[0,7],[-6,-2]],.17);gem(...T([0,-1]),2.6+st*.35,.2);
+   // its own wrapped grip, a gold collar and a diamond pommel
+   const g0=T([0,6]),g1=T([0,62]),dx=g1[0]-g0[0],dy=g1[1]-g0[1],n=Math.hypot(dx,dy),nx=-dy/n,ny=dx/n;
+   push({k:"barrel",leg:1,c:"rubber",a:g0,b:g1,r1:4.4,r2:4.2,pts:[[g0[0]+nx*4.4,g0[1]+ny*4.4],[g1[0]+nx*4.2,g1[1]+ny*4.2],[g1[0]-nx*4.2,g1[1]-ny*4.2],[g0[0]-nx*4.4,g0[1]-ny*4.4]]});
+   A("guard",[[-5.5,61],[5.5,61],[5.5,66],[-5.5,66]],.12);
+   F("chrome",[[0,65],[6.5,72],[0,82],[-6.5,72]],.15);
+   // frost on the guard: icicles from the third form, ice spikes from the fifth
+   if(st>=2)[-10,-3.5,3.5,10].forEach((x,j)=>{const l=6+st*2.2+(j%3==0?-2:2);A("frost",[[x-2.4,5],[x+2.4,5],[x+.8,5+l*.6],[x,5+l],[x-1,5+l*.55]],.1)});
+   if(st>=4)A("frost",[[k*20,-4],[k*(26+st),-15-st*2],[k*23,1]],.12)})}};
+// 6c) fire sword: a single-edged greatsword traced from the user's reference picture (Dec 26 request). The outline is measured off that picture:
+// u runs 0 at the guard to 1 at the point, v is the distance from the spine at the guard, both in blade lengths
+SIGN.sword.fire={n:"홍염의 대검",tn:"대검",own:.05,tall:1,wide:1,mk:[64,130],grip:300,cy:246,nc:1,ni:1,ne:1,bare:1,p:[],
+ deco(st,add,gem,push){const base=242,H=262+st*14,tip=base-H,sx=60-.07*H;
+  // a cut fire gem: a metal setting with four prongs, eight crown facets, a table, an inner glow and a highlight
+  const jewel=(cx,cy,R,dep)=>{const O=(r,o)=>Array.from({length:8},(_,k)=>{const an=(k+o)*Math.PI/4;return[cx+r*Math.cos(an),cy+r*Math.sin(an)]}),W=(m,pts,th)=>push({k:"wheel",m,th,off:0,pts});
+   add("guard",O(R+2.4,.5),dep-.01);
+   const g=O(R,.5),t=O(R*.52,.5);
+   for(let k=0;k<8;k++)W(k%2?"crimson":"magma",[g[k],g[(k+1)%8],t[(k+1)%8],t[k]],dep+.01);
+   W("red",t,dep+.02);W("ember",O(R*.3,.5),dep+.03);
+   W("chrome",[[cx-R*.62,cy-R*.18],[cx-R*.3,cy-R*.62],[cx-R*.12,cy-R*.5],[cx-R*.45,cy-R*.08]],dep+.035);
+   [1,3,5,7].forEach(k=>{const an=k*Math.PI/4,c=Math.cos(an),sn=Math.sin(an),p=r=>[cx+r*c,cy+r*sn],q=(r,w)=>[cx+r*c-w*sn,cy+r*sn+w*c];add("guard",[q(R+2.8,1.5),q(R*.96,1),p(R*.86),q(R*.96,-1),q(R+2.8,-1.5)],dep+.03)})};
+  const at=(arr,u)=>{for(let k=1;k<arr.length;k++)if(arr[k][0]>=u){const a=arr[k-1],b=arr[k],q=(u-a[0])/((b[0]-a[0])||1);return a[1]+(b[1]-a[1])*q}return arr[arr.length-1][1]};
+  // stand the sword upright: the straight spine runs exactly in line with the grip
+  const SP0=[[0.000,0.000],[0.116,0.004],[0.201,0.008],[0.285,0.013],[0.370,0.019],[0.455,0.025],[0.539,0.030],[0.624,0.034],[0.708,0.040],[0.793,0.047],[0.877,0.047],[0.941,0.042],[1.000,0.040]],ES=([[0.000,0.152],[0.032,0.154],[0.116,0.165],[0.201,0.175],[0.285,0.184],[0.370,0.192],[0.455,0.201],[0.539,0.209],[0.581,0.211],[0.624,0.205],[0.666,0.199],[0.708,0.188],[0.751,0.180],[0.793,0.167],[0.835,0.150],[0.877,0.131],[0.920,0.104],[0.962,0.070],[0.983,0.053],[1.000,0.040]]).map(([u,v])=>[u,v-at(SP0,u)]),SP=[[0,0],[1,0]];
+  const P=(u,v)=>[sx+v*H,base-u*H],N=48,us=Array.from({length:N+1},(_,k)=>k/N);
+  const E=us.map(u=>P(u,at(ES,u))),S=us.map(u=>P(u,at(SP,u)));
+  push({k:"blade",edge:[.05,11],pts:[...E,...S.slice(0,N).reverse()]});
+  // a thin bright bevel along the cutting edge
+  add("trim",BAND(us.slice(2,N-6).filter((_,k)=>k%3==0).map((u,k,a)=>{const p=P(u,at(ES,u)-.012);return[p[0],p[1],k==a.length-1?.4:1.1]})),.06);
+  // the broad engraved panel along the spine, with a plain steel border
+  const u0=.025,u1=.78,brd=.022,top=u=>at(SP,u)+brd,Pn=[];
+  const bot=u=>{const sp=at(SP,u),ed=at(ES,u),m=sp+(ed-sp)*.5,q=Math.min(1,Math.max(0,(u-.62)/(u1-.62)));return top(u)+(m-top(u))*Math.sqrt(1-q*q)};for(let k=0;k<=24;k++){const u=u0+(u1-u0)*k/24;Pn.push(P(u,Math.max(top(u)+.002,bot(u))))}
+  for(let k=24;k>=0;k--){const u=u0+(u1-u0)*k/24;Pn.push(P(u,top(u)))}
+  add("core",Pn,.055);
+  // engraving inside the panel: two rows of linked rings
+  const cnt=9+st*2;for(let k=0;k<cnt;k++){const u=u0+.03+(u1-u0-.08)*(k+.5)/cnt,a=top(u),b=bot(u),w=(b-a)*H,r=Math.max(1.2,Math.min(3.4,w*.22));
+   const c=P(u,(a+b)/2);add("trim",RING(c[0],c[1],r,r,10,.8),.07);if(w>9)add("trim",RING(c[0],c[1]-H*(u1-u0-.08)/cnt*.5,r*.55,r*.55,8,.6),.07)}
+  // the crossguard: quillons that curve toward the blade
+  add("guard",[[16,base-22],[22,base-20],[28,base-6],[44,base+1],[60,base-1],[76,base+1],[92,base-6],[98,base-20],[104,base-22],[104,base-15],[98,base+1],[80,base+9],[60,base+10],[40,base+9],[22,base+1],[16,base-15]],.16);
+  add("guard",SYM([[0,base-9],[12,base-5],[13,base+13],[0,base+18]]).map(p=>[p[0]+60,p[1]]),.18);
+  jewel(60,base+4,6.6+st*.6,.2);
+  // a moderately long wrapped grip and a small pommel
+  const g0=[60,base+16],g1=[60,base+78];push({k:"barrel",leg:1,c:"hide",a:g0,b:g1,r1:5.6,r2:5.2,pts:[[54.4,g0[1]],[54.8,g1[1]],[65.2,g1[1]],[65.6,g0[1]]]});
+  for(let k=1;k<7;k++){const y=g0[1]+(g1[1]-g0[1])*k/7;add("trim",[[54.5,y-1.6],[65.5,y+.6],[65.5,y+2],[54.5,y]],.12)}
+  add("guard",SYM([[0,base+13],[8,base+14],[8,base+19],[0,base+20]]).map(p=>[p[0]+60,p[1]]),.13);
+  add("guard",SYM([[0,g1[1]-3],[7.5,g1[1]-2],[7.5,g1[1]+3],[0,g1[1]+4]]).map(p=>[p[0]+60,p[1]]),.13);
+  add("guard",SYM([[0,g1[1]+2],[8,g1[1]+5],[10,g1[1]+12],[5,g1[1]+19],[0,g1[1]+22]]).map(p=>[p[0]+60,p[1]]),.15);
+  add("guard",RING(60,g1[1]+11.5,4.2,4.2,12),.17)}};
 // 7) wind shuriken: long swept blades in two ranks
 const spin=(k,off,line)=>{const an=(k*90+off)*Math.PI/180,c=Math.cos(an),s=Math.sin(an);return BAND(line.map(([x,y,w])=>[x*c-y*s,170+x*s+y*c,w]))};
 SIGN.bow.wind={n:"풍마 수리검",tn:"수리검",cy:170,cx:0,nc:1,ni:1,wide:1,p:[...[0,1,2,3].map(k=>B(spin(k,0,[[9,0,22],[30,-7,21],[52,-22,15],[66,-46,8],[66,-74,1]])))],
@@ -902,25 +996,66 @@ SIGN.hammer.plain.hi={n:"대장장이의 오함마",tn:"오함마",own:.5,mk:[60
   [[[5,85],[12,96],[31,99],[39,88],[39,74],[31,81],[6,76]],[[115,85],[108,96],[89,99],[81,88],[81,74],[89,81],[114,76]],[[41,74],[79,74],[79,88],[41,88]]].forEach(q=>flat("copperD",poly(q),.47));
   tube("rubber",[60,88],[60,100],13,11.5)}};
 // poison dagger: a pair of venom claws, three long blades springing from a serpent-scaled gauntlet on each hand
-SIGN.dagger.poison={n:"독사의 클로",tn:"클로",own:.035,wide:1,mk:[96,108],grip:282,cy:170,nc:1,ni:1,ne:1,bare:1,p:[],
- deco(st,add,gem,push){const half=y=>262-(262-y)/2;[1,-1].forEach(side=>{const M=q=>[side>0?q[0]:120-q[0],q[1]-44],poly=a=>a.map(M),band=line=>BAND(line.map(q=>[...M(q),q[2]])),
+SIGN.dagger.poison={n:"독사의 클로",tn:"클로",own:.035,wide:1,mk:[50,135],grip:282,cy:170,nc:1,ni:1,ne:1,bare:1,p:[],
+ deco(st,add,gem,push){const half=y=>262-(262-y)/2;[[62,110],[58,256]].forEach(([ox,oy])=>{const K=.92,M=q=>{const x=(q[0]-96)*K,y=(q[1]-195)*K;return [ox-.76*x+.65*y,oy-.65*x-.76*y]},poly=a=>a.map(M),band=line=>BAND(line.map(q=>[...M(q),q[2]*K])),
    flat=(m,pts,th)=>push({k:"wheel",m,th,off:0,pts});
-  // the blades, each sweeping outward to a needle point, a vein of venom inside
-  [[79,56-st*3],[95,22-st*3],[111,40-st*3]].forEach(([x,tip],j)=>{const line=[[x,262,6],[x+1,206,5.6],[x+6,146,4.8],[x+14,90,3.3],[x+25,tip,.3]].map(([px,py,w])=>[x+(px-x)*.62,half(py),w]);
-   push({k:"blade",th:.035,pts:band(line)});add("core",band(line.slice(0,4).map((q,i)=>[q[0],q[1],[1.5,1.4,1.1,.3][i]])),.045);
-   // venom beading off the edge
-   for(let n=0;n<Math.min(3,1+Math.floor(st/2));n++){const y=[196,220,238][(n+j)%3]+n*3,bx=x+(y<204?5:1.5)-6.5,len=7+st*1.1;
-    add("elem",poly([[bx,y],[bx+3.2,y+len*.62],[bx+1.8,y+len],[bx-1.8,y+len],[bx-3.2,y+len*.62]]),.04)}});
-  // knuckle plate with swept fangs, scaled cuff, straps
-  flat("venom",poly([[72,252],[81,262],[88,250],[96,264],[104,250],[111,262],[120,250],[118,286],[108,302],[82,302],[73,288]]),.12);
-  flat("chrome",BAND([[...M([73,266]),2.6],[...M([96,276]),3.4],[...M([119,264]),2.6]]),.135);
-  [[[116,270],[132,252],[136,224],[127,244],[114,254]],[[117,286],[134,278],[143,258],[131,268],[115,272]]].slice(0,st>=3?2:1).forEach(q=>add("wing",poly(q),.06));
-  flat("venom",poly([[81,300],[109,300],[114,352],[78,352]]),.14);
-  [308,340].forEach(y=>flat("chrome",poly([[78,y],[114,y],[114,y+7],[78,y+7]]),.155));
-  for(let r=0;r<2;r++)for(let c=0;c<3-r%2;c++){const x=86+c*11+r*5.5,y=318+r*10;flat("chrome",poly([[x-5,y],[x,y+7],[x+5,y],[x,y+2.5]]),.15)}
-  gem(...M([96,286]),4.6+st*.5,.1);if(st>=4)[88,104].forEach(x=>gem(...M([x,292]),2.4,.1))})}};
+  // after the referenced hand claw: a thin skeletal frame lying on the back of the hand, a bar gripped in the fist, a slim wrist band
+  const tube=(c,p1,p2,r1,r2)=>{const s=M(p1),e=M(p2),dx=e[0]-s[0],dy=e[1]-s[1],n=Math.hypot(dx,dy)||1,x=-dy/n,y=dx/n;
+    const a=r1*K,b=r2*K;push({k:"barrel",leg:1,c,a:s,b:e,r1:a,r2:b,pts:[[s[0]+x*a,s[1]+y*a],[e[0]+x*b,e[1]+y*b],[e[0]-x*b,e[1]-y*b],[s[0]-x*a,s[1]-y*a]]})},
+   skull=(lx,ly,lr)=>{const [x,y]=M([lx,ly]),r=lr*K,ring=(cx,cy,rx,ry,n)=>RING(cx,cy,rx,ry,n);
+    push({k:"wheel",m:"birch",th:.13,off:0,pts:ring(x,y,r,r*.95,12)});
+    push({k:"wheel",m:"birch",th:.11,off:0,pts:[[x-r*.6,y+r*.5],[x+r*.6,y+r*.5],[x+r*.45,y+r*1.5],[x-r*.45,y+r*1.5]]});
+    [-1,1].forEach(k=>push({k:"wheel",m:"rubber",th:.155,off:0,pts:ring(x+k*r*.4,y+r*.05,r*.27,r*.3,8)}));
+    push({k:"wheel",m:"rubber",th:.155,off:0,pts:[[x,y+r*.4],[x+r*.16,y+r*.75],[x-r*.16,y+r*.75]]})};
+  // three separate steel blades, each with a clear gap, curving together and notched along the back
+  [[78,0,.86],[96,1,1],[114,2,.92]].forEach(([x,j,ln])=>{const len=(150+st*8)*ln,at=t=>[x-len*.17*t*t,248-len*t],
+    edge=[0,.1,.2,.28,.32,.36,.42,.46,.5,.56,.6,.7,.82,.92,1],L1=[],R1=[];
+   edge.forEach((t,i)=>{const [cx,cy]=at(t),half=Math.max(.2,4.6*(t<.6?1:1-Math.pow((t-.6)/.4,1.6))),notch=(i==4||i==7||i==10)?-3.2:0;
+     L1.push([cx-half,cy]);R1.push([cx+half+notch,cy])});
+   push({k:"blade",c:"chrome",th:.03,edge:[.03,4],pts:poly(L1.concat(R1.reverse()))});
+   // a thin line of venom along the spine
+   add("core",band([0,.2,.4,.6,.78].map((t,i)=>{const [cx,cy]=at(t);return [cx-1,cy,[.5,.6,.55,.45,.2][i]]})),.034);
+   for(let n=0;n<Math.min(2,Math.floor((st+1)/2));n++){const [cx,cy]=at(.34+.22*n+.07*j),bx=cx-4;const [dx,dy]=M([bx,cy]);add("elem",[[dx,dy],[dx+2.2,dy+5.6],[dx+1.2,dy+8],[dx-1.2,dy+8],[dx-2.2,dy+5.6]],.045)}});
+  // finger bones running back from the blades to the wrist, joined by two thin cross pieces
+  [[78,88],[96,96],[114,104]].forEach(([x,wx])=>{tube("chrome",[x,244],[x+(wx-x)*.45,276],3.4,2.4);tube("chrome",[x+(wx-x)*.45,276],[wx,312],2.4,3.2);
+    flat("chrome",poly(RING(x+(wx-x)*.45,276,3.6,3.6,10)),.09)});
+  tube("chrome",[78,252],[114,252],2.6,2.6);tube("chrome",[90,298],[104,298],2.2,2.2);
+  [78,96,114].forEach((x,j)=>{skull(x,246+(j==1?-3:0),5.2);tube("chrome",[x-4,240],[x-7,229],2,.2)});
+  // the grip is on the palm side, the side the blades hook toward: raking the fist that way leads with the inner edge
+  tube("chrome",[86,266],[72,286],2.6,2.2);tube("chrome",[88,302],[72,286],2.2,2.2);tube("rubber",[108,283],[74,286],3.6,3.6);
+  flat("chrome",poly(RING(71,286,6,6,14)),.12);flat("iron",poly(RING(71,286,3,3,10)),.14);
+  // a short guard spur on the back of the hand
+  tube("chrome",[108,276],[120,264],2.4,1.6);tube("chrome",[120,264],[123,251],1.6,.2);
+  // the slim wrist band with its skull and two hooked spikes
+  flat("hide",poly([[83,311],[109,311],[112,331],[80,331]]),.085);[313,328].forEach(y=>tube("rubber",[81,y],[111,y],1.6,1.6));
+  [[-1,82],[1,110]].forEach(([k,x])=>{tube("iron",[x,321],[x+k*9,312],3,2);tube("iron",[x+k*9,312],[x+k*8,298],2,.2)});
+  skull(96,318,6.4);
+  gem(...M([96,266]),2.4+st*.45,.16)})}};
+// poison bow: a blowpipe: a long round tube, a serpent wound about it, darts beside it
+SIGN.bow.poison={n:"사독 취관",tn:"취관",own:.1,mk:[60,90],grip:262,cy:190,nc:1,ni:1,ne:1,bare:1,p:[],
+ deco(st,add,gem,push){const tube=(c,s,e,r1,r2,za,zb)=>{const dx=e[0]-s[0],dy=e[1]-s[1],n=Math.hypot(dx,dy)||1,x=-dy/n,y=dx/n;
+    push({k:"barrel",leg:1,c,a:s,b:e,r1,r2,za,zb,pts:[[s[0]+x*r1,s[1]+y*r1],[e[0]+x*r2,e[1]+y*r2],[e[0]-x*r2,e[1]-y*r2],[s[0]-x*r1,s[1]-y*r1]]})},
+   top=34-st*3;
+  // a bamboo stalk: segments a little waisted, a swollen ringed node between each pair
+  const nodes=[top,96,158,222,288,356];
+  for(let j=0;j<nodes.length-1;j++){const hi=nodes[j],lo=nodes[j+1],mid=(hi+lo)/2,r=6.2+j*.22;
+   tube("birch",[60,lo],[60,mid],r+.5,r-.4);tube("birch",[60,mid],[60,hi],r-.4,r+.4);
+   if(j){tube("oak",[60,hi+4],[60,hi],r+.7,r+1.7);tube("horn",[60,hi],[60,hi-1.6],r+1.7,r+1.7);tube("birch",[60,hi-1.6],[60,hi-5],r+1.5,r+.5)}}
+  // cut ends bound with cord, a horn mouthpiece and a cord-wrapped grip
+  [[top+9,top+3],[350,343]].forEach(([lo,hi])=>tube("hide",[60,lo],[60,hi],7.8,7.8));
+  tube("horn",[60,top+1],[60,top-3],7,6.6);tube("horn",[60,356],[60,370],7.4,9);
+  for(let y=282;y>246;y-=4.5)tube("hide",[60,y],[60,y-3.4],8.6,8.6);
+  // the serpent: tail low on the tube, head rearing near the muzzle
+  const N=56,R=10.5,at=j=>{const q=j/N,an=q*Math.PI*2*(2+st*.25);return{p:[60+Math.sin(an)*R,232-q*(232-top-44)],z:Math.cos(an)*R*.01,r:1.2+3*Math.min(1,q*2.2)}};
+  for(let j=0;j<N;j++){const s=at(j),e=at(j+1);tube(j%7<2?"obsidian":"venom",s.p,e.p,s.r,e.r,s.z,e.z)}
+  const n=at(N),hx=n.p[0],hy=n.p[1];
+  tube("venom",n.p,[hx+9,hy-9],4.2,6.4,n.z,.12);tube("venom",[hx+9,hy-9],[hx+17,hy-19],6.4,2,.12,.12);
+  gem(hx+10,hy-13,2.2,.19);gem(hx+10,hy-13,2.2,.05);
+  for(let j=0;j<Math.min(3,1+Math.floor(st/2));j++){const x=88+j*9,y=150+j*22;
+    tube("chrome",[x,y+96],[x,y],1.1,1.1);tube("chrome",[x,y],[x,y-14],1.6,.2);tube("venom",[x,y+112],[x,y+90],4.6,1.2)}
+  gem(60,212,3.4+st*.4,.09)}};
 // plain bow: an Olympic recurve: machined riser, carbon limbs, sight and stabilisers
-SIGN.bow.plain={n:"리커브 양궁",tn:"양궁",own:.12,arrowed:1,mk:[50,140],grip:190,cy:190,nc:1,ni:1,ne:1,bare:1,p:[],
+SIGN.bow.plain={n:"리커브 양궁",tn:"양궁",own:.12,arrowed:1,modern:1,mk:[50,140],grip:190,cy:190,nc:1,ni:1,ne:1,bare:1,p:[],
  deco(st,add,gem,push){const flat=(m,pts,th)=>push({k:"wheel",m,th,off:0,pts}),
    tube=(c,a,b,r)=>{const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy),x=-dy/n*r,y=dx/n*r;push({k:"barrel",leg:1,c,a,b,r1:r,r2:r,pts:[[a[0]+x,a[1]+y],[b[0]+x,b[1]+y],[b[0]-x,b[1]-y],[a[0]-x,a[1]-y]]})},
    paint=st>=4?"trim":st>=2?"red":"chrome",stripe=st>=4?"red":st>=2?"chrome":"red",
@@ -1107,13 +1242,18 @@ SIGN.bow.fire={n:"화룡 대포",tn:"대포",cy:250,nc:1,ni:1,ne:1,off:32,wide:1
   w("magma",RING(cx,cy,9,9,18));[[-92,92],[88,272]].forEach(([a0,a1])=>flat("ember",ARC(cx,cy,17.5,17.5,a0,a1,3,24),.09,36));for(let j=0;j<8;j++){const an=j*Math.PI/4,q=Math.cos(an),r=Math.sin(an);flat("ember",BAND([[cx+q*25,cy+r*25,6],[cx+Math.cos(an+.5)*(34+st),cy+Math.sin(an+.5)*(34+st),.6]]),.03,36)}gem(cx,cy,4+st*.3,.36);
   if(st>=5)add("ray",ARC(...P(142,0),17,17,0,360,2.4),.02)}}}
 // the arrow stands beside the bow, its head and fletching forged in the weapon's element
-function bowArrow(st,a,parts){
+function bowArrow(st,a,parts,modern){
  const el=a||"plain",xs=parts.flatMap(o=>o.k=="string"?[o.x]:o.pts&&o.k!="ray"&&o.k!="shard"?o.pts.map(q=>q[0]):[]),x=Math.max(94,Math.min(112,Math.max(...xs)+21)),first=parts.length;
  // the bow steps aside to leave room
  parts.forEach(o=>{if(o.pts)o.pts=o.pts.map(q=>[q[0]-16,q[1]]);if(o.x!=null)o.x-=16;if(o.cx!=null)o.cx-=16;if(o.a){o.a=[o.a[0]-16,o.a[1]];o.b=[o.b[0]-16,o.b[1]]}});
  const put=(k,pts,d)=>parts.push({k,d,arrow:1,pts:pts.map(q=>[x+q[0],q[1]])}),gem=(dx,y,r)=>parts.push({k:"gem",x:x+dx,y,r,z:.07,arrow:1}),both=(k,pts,d)=>{put(k,pts,d);put(k,pts.map(q=>[-q[0],q[1]]).reverse(),d)};
  // one unmistakable arrow for every bow: broad head, wooden shaft, feathers, nock. Only the feather colour follows the element
- const tip=56-st*2,feather=el=="plain"||el=="holy"||el=="wind"?"wing":"elem";
+ if(modern){const tube=(c,y1,y2,r1,r2)=>parts.push({k:"barrel",leg:1,arrow:1,c,a:[x,y1],b:[x,y2],r1,r2,pts:[[x-r1,y1],[x+r1,y1],[x+r2,y2],[x-r2,y2]]}),
+   vane=(m,dir)=>parts.push({k:"wheel",m,th:.012,off:0,arrow:1,pts:[[x+dir*1.5,270],[x+dir*7,288],[x+dir*7.5,308],[x+dir*1.5,312]]});
+  tube("rubber",322,66,1.5,1.5);tube("chrome",66,58,1.9,1.9);tube("chrome",58,44,1.9,.2);
+  vane("red",-1);vane("chrome",1);tube("chrome",262,266,2,2);
+  tube("red",330,320,2.6,1.6);}
+ else{ const tip=56-st*2,feather=el=="plain"||el=="holy"||el=="wind"?"wing":"elem";
  put("wood",[[-2.6,108],[2.6,108],[2.6,324],[-2.6,324]],.07);
  put("blade",SYM([[0,tip],[6,80],[14+st*.5,112],[10,114],[4,101],[3.4,118],[0,118]]));
  put("trim",[[-4.2,116],[4.2,116],[4.2,127],[-4.2,127]],.09);
@@ -1121,10 +1261,10 @@ function bowArrow(st,a,parts){
  [270,283,296].forEach(y=>both("trim",BAND([[3,y,.9],[12.5,y+13,.9]]),.05));
  put("trim",[[-3.6,244],[3.6,244],[3.6,250],[-3.6,250]],.09);
  put("trim",[[-3.6,302],[3.6,302],[3.6,307],[-3.6,307]],.09);
- put("guard",[[-4,320],[4,320],[5,336],[1.6,329],[-1.6,329],[-5,336]],.08);
+ put("guard",[[-4,320],[4,320],[5,336],[1.6,329],[-1.6,329],[-5,336]],.08);}
  // lean the arrow a little, head away from the bow
  const co=Math.cos(.17),si=Math.sin(.17),R=(px,py)=>[x+(px-x)*co-(py-190)*si,190+(px-x)*si+(py-190)*co];
- parts.slice(first).forEach(o=>{if(o.pts)o.pts=o.pts.map(q=>R(q[0],q[1]));else[o.x,o.y]=R(o.x,o.y)})}
+ parts.slice(first).forEach(o=>{if(o.a){o.a=R(o.a[0],o.a[1]);o.b=R(o.b[0],o.b[1])}if(o.pts)o.pts=o.pts.map(q=>R(q[0],q[1]));else[o.x,o.y]=R(o.x,o.y)})}
 
 // from +16 the lightning gun becomes a long-range rifle, after a modern anti-materiel rifle
 {const tube=(push,a,b,r1,r2,c,more)=>{const dx=b[0]-a[0],dy=b[1]-a[1],n=Math.hypot(dx,dy),x=-dy/n,y=dx/n;push(Object.assign({k:"barrel",c,a,b,r1,r2,pts:[[a[0]+x*r1,a[1]+y*r1],[b[0]+x*r2,b[1]+y*r2],[b[0]-x*r2,b[1]-y*r2],[a[0]-x*r1,a[1]-y*r1]]},more))};
@@ -1175,15 +1315,18 @@ SIGN.bow.thunder.hi={n:"뇌신의 저격총",tn:"저격총",cy:236,nc:1,ni:1,ne:
   [1,-1].forEach(s=>A("elem",BAND([[s*12,-72,1],[s*21,-48,3.2],[s*11,-36,2.2],[s*19,-8,3.2],[s*9,2,1.8],[s*(14+st),40,1]]),.04));
   if(st>=4)A("ray",ARC(0,-68,24,24,0,360,2.4),.02)}}}
 const stageOf=L=>Math.min(5,Math.floor((L-1)/5));
-// the fire sword is a greatsword: longer, far broader, with a heavier hilt than any other sword
-function great(f){const tip=Math.min(...f.parts.filter(o=>o.k=="blade").flatMap(o=>o.pts.map(p=>p[1]))),s=258/(250-tip),
-  Y=y=>y<250?262-(250-y)*s:Math.min(377,y+12),X=(x,y)=>Math.max(-28,Math.min(148,60+(x-60)*(y<235?1.7:1.3))),P=q=>[X(q[0],q[1]),Y(q[1])];
+// the fire sword is a greatsword: the hilt is the same size as any sword's, only the blade is far longer and broader
+function great(f){const drop=14,tip=Math.min(...f.parts.filter(o=>o.k=="blade").flatMap(o=>o.pts.map(p=>p[1]))),s=(250+drop-2)*1.5/(250-tip),
+  BY=y=>y<250?250+drop-(250-y)*s:y+drop,BP=q=>[Math.max(-28,Math.min(148,60+(q[0]-60)*1.95)),BY(q[1])],HP=q=>[q[0],Math.min(377,q[1]+drop)],
+  onBlade=o=>{if(o.k=="blade")return true;if(!/^(core|elem|trim|frost|rime|gem)$/.test(o.k))return false;const y=o.pts?o.pts.reduce((v,p)=>v+p[1],0)/o.pts.length:o.y;return y<222};
  f.parts.forEach(o=>{
-  if(o.pts){o.pts=o.pts.map(P);if(o.k=="blade")o.edge=[.066,13]}
-  if(o.k=="grip"){o.y1=Y(o.y1);o.y2=Y(o.y2);o.r*=1.3}else if(o.k=="shaft"){o.y1=Y(o.y1);o.y2=Y(o.y2);o.r*=1.3}
-  else if(o.x!=null){const y=o.y;o.x=X(o.x,y);o.y=Y(y);if(o.k=="gem")o.r*=1.3}});
+  const blade=onBlade(o);
+  if(o.pts){o.pts=o.pts.map(blade?BP:HP);if(o.k=="blade")o.edge=[.066,14]}
+  if(o.a){o.a=HP(o.a);o.b=HP(o.b)}
+  if(o.k=="grip"||o.k=="shaft"){o.y1+=drop;o.y2+=drop}
+  else if(o.x!=null){const q=(blade?BP:HP)([o.x,o.y]);o.x=q[0];o.y=q[1]}});
  let lo=60,hi=60;f.parts.forEach(o=>o.pts&&o.k!="ray"&&o.k!="shard"&&o.pts.forEach(p=>{lo=Math.min(lo,p[0]);hi=Math.max(hi,p[0])}));
- return Object.assign(f,{big:1.14,wide:true,up:hi-60,down:60-lo,mk:P(f.mk),grip:Y(f.grip)})}
+ return Object.assign(f,{wide:true,up:hi-60,down:60-lo,top:Math.floor(250+drop-(250-tip)*s)-6,mk:BP(f.mk),grip:f.grip+drop})}
 // the ice axe: one big, smoothly cut head of ice in place of the steel blades
 function iced(f){const s=1.3+.04*f.st,S=(x,y)=>[60+x*s,100+(y-100)*s],
   curve=(a,c,b)=>Array.from({length:18},(_,j)=>{const q=j/17,r=1-q;return S(r*r*a[0]+2*r*q*c[0]+q*q*b[0],r*r*a[1]+2*r*q*c[1]+q*q*b[1])}),
@@ -1198,11 +1341,19 @@ function iced(f){const s=1.3+.04*f.st,S=(x,y)=>[60+x*s,100+(y-100)*s],
  [[[10,101,1.3],[26,94,.9],[38,80,.2]],[[14,106,1],[30,118,.8],[38,138,.2]]].forEach(c=>f.parts.push({k:"rime",d:.01,pts:BAND(c.map(([x,y,w])=>[...S(x,y),w]))}));
  let lo=60,hi=60;f.parts.forEach(o=>o.pts&&o.k!="ray"&&o.k!="shard"&&o.pts.forEach(p=>{lo=Math.min(lo,p[0]);hi=Math.max(hi,p[0])}));
  return Object.assign(f,{wide:true,up:hi-60,down:60-lo,mk:S(30,100)})}
-function formOf(type,L,a){if(type=="axe"&&a=="ice"&&L>0)return iced(formBase(type,L,a));if(type=="sword"&&a=="fire"&&stageOf(L)>0)return great(formBase(type,L,a));return formBase(type,L,a)}
+// only one gem per weapon: keep the main, central one and drop the rest; the thunder hammer has none (Dec 26)
+function formOf(type,L,a){const f=formOf0(type,L,a);if(!f||!f.parts)return f;const gems=f.parts.filter(o=>o.k=="gem");if(!gems.length)return f;
+ const keep=type=="hammer"&&a=="thunder"?null:gems.slice().sort((p,q)=>q.r-p.r||Math.abs(p.x-60)-Math.abs(q.x-60)||Math.abs(p.y-250)-Math.abs(q.y-250))[0];
+ // a gem that sat in a ring leaves an empty socket: fill it with a plain metal boss
+ gems.filter(g=>g!==keep).forEach(g=>{const at=f.parts.findIndex(o=>{if(!o.pts||!/^(guard|trim|core)$/.test(o.k)||o.pts.length<10)return false;const d=o.pts.map(p=>Math.hypot(p[0]-g.x,p[1]-g.y)),lo=Math.min(...d),hi=Math.max(...d);
+   return lo>g.r*.45&&hi<g.r*3.2+3&&lo>hi*.45});
+  if(at>=0){const o=f.parts[at],lo=Math.min(...o.pts.map(p=>Math.hypot(p[0]-g.x,p[1]-g.y)));f.parts.splice(at+1,0,{k:"guard",d:o.d,pts:RING(g.x,g.y,lo+.3,lo+.3,14)})}});
+ f.parts=f.parts.filter(o=>o.k!="gem"||o===keep);return f}
+function formOf0(type,L,a){if(type=="axe"&&a=="ice"&&L>0)return iced(formBase(type,L,a));if(type=="sword"&&a=="fire"&&stageOf(L)>0){const f=formBase(type,L,a);let t=0;f.parts.forEach(o=>o.pts&&o.pts.forEach(p=>t=Math.min(t,p[1])));if(t<0)f.top=Math.floor(t)-8;return f}return formBase(type,L,a)}
 function formBase(type,L,a){const st=stageOf(L),i=(L-1)%5,sg=a&&(st>0||a=="plain"&&(type=="hammer"||type=="bow"))&&SIGN[type][a],d=(sg&&sg.hi&&st>=3?sg.hi:sg)||FORMS[type][st],parts=[],hs=type=="hammer"?Math.max(0,FORMS.hammer.indexOf(d)):0;
  const wk=(.9+.025*i)*[1,1.08,1.14,1.18,1.2,1.22][st],hk=.9+.03*i;
  const rough=pts=>pts;
- const cl=p=>[Math.max(d.wide?-30:1,Math.min(d.wide?150:119,p[0])),Math.max(2,Math.min(378,p[1]))];
+ const cl=p=>[Math.max(d.wide?-30:1,Math.min(d.wide?150:119,p[0])),Math.max(d.tall?-200:2,Math.min(378,p[1]))];
  const add=(k,pts)=>parts.push({k,pts:pts.map(cl)});
  const gem=(x,y,r)=>parts.push({k:"gem",x,y,r});
  const shaft=(y1,y2,r)=>parts.push({k:"shaft",y1,y2,r});
@@ -1238,7 +1389,7 @@ function formBase(type,L,a){const st=stageOf(L),i=(L-1)%5,sg=a&&(st>0||a=="plain
  if(type=="bow"&&d.line)bowGrip(st,d,parts);
  // floating shards from the fourth form
  if(st>=3){const m=(st-2)*2;for(let j=0;j<m;j++){const side=type=="bow"&&(d.line||d.arrowed)?-1:j%2?1:-1,y=30+j*34,x=60+side*(48+(j%3)*4),h=2.4+st*.4;add("shard",RING(x,y,h,h,12))}}
- if(type=="bow"&&(d.line||d.arrowed)){bowArrow(st,a,parts);mk=[mk[0]-16,mk[1]]}
+ if(type=="bow"&&(d.line||d.arrowed)){bowArrow(st,a,parts,d.modern);mk=[mk[0]-16,mk[1]]}
  let lo=60,hi=60;parts.forEach(o=>o.pts&&o.k!="ray"&&o.k!="shard"&&o.pts.forEach(p=>{lo=Math.min(lo,p[0]);hi=Math.max(hi,p[0])}));
  return{parts,mk,grip,type,st,hs,own:d.own,wide:d.wide||type=="bow"&&!!(d.line||d.arrowed),base:d.base,up:hi-60,down:60-lo,name:d.n}}
 function formSVG(f,p,id,c,dark){let s="",heat="";
@@ -1261,10 +1412,10 @@ function formSVG(f,p,id,c,dark){let s="",heat="";
   else if(o.k=="shaft")s+='<rect x="'+f1(60-o.r)+'" y="'+f1(o.y1)+'" width="'+f1(o.r*2)+'" height="'+f1(o.y2-o.y1)+'" rx="3" fill="'+c("grip")+'"/>'+(dark?"":wrapLines(60-o.r,o.y2-58,o.r*2,6,p.wrap));
   else if(o.k=="string")s+='<line x1="'+f1(o.x)+'" y1="'+f1(o.y1)+'" x2="'+f1(o.x)+'" y2="'+f1(o.y2)+'" stroke="'+c("glow")+'" stroke-width="1.6"/>';
   else if(o.k=="arrow"){if(!dark)s+='<g class="arrow"><line x1="12" y1="190" x2="88" y2="190" stroke="'+p.guard+'" stroke-width="2.6"/><path d="M2,190 L18,183 L15,190 L18,197 Z" fill="'+p.b1+'" stroke="'+p.edge+'" stroke-width=".6"/><path d="M76,190 l10,-8 l5,0 l-8,8 l8,8 l-5,0 Z" fill="'+p.gem+'"/></g>'}
-  else if(o.k=="barrel"||o.k=="wheel"){const fill=dark?"#2a2421":{obsidian:"#2e2938",crimson:"#c4123f",birch:"#d3ac62",horn:"#2a201b",venom:"#1f3a29",rubber:"#23242a",red:"#d52b30",copper:"#c4744a",copperL:"#e3a174",copperD:"#8f4b2d",oak:"#c98a3c",hide:"#7a3628",chrome:"#c9d0d9",iron:"#6d757f"}[o.c||o.m]||(o.k=="barrel"?(o.c=="bronze"?"#a8743c":o.c=="magma"?"#6e2c20":o.c=="storm"?"#34477c":o.c=="olive"?"#838e58":o.c=="gun"?"#5a6472":"#7d8794"):o.m=="magma"?"#5c241c":o.m=="ember"?"#ff7a2a":o.m=="storm"?"#2b3a66":o.m=="olive"?"#737d4c":o.m=="gun"?"#454d59":o.m=="rubber"?"#2b2d33":o.m=="wood"?"#6b4022":tr);
+  else if(o.k=="barrel"||o.k=="wheel"){const fill=dark?"#2a2421":{bark:"#8b7159",obsidian:"#2e2938",crimson:"#c4123f",birch:"#d3ac62",horn:"#2a201b",venom:"#1f3a29",rubber:"#23242a",red:"#d52b30",copper:"#c4744a",copperL:"#e3a174",copperD:"#8f4b2d",oak:"#c98a3c",hide:"#7a3628",chrome:"#c9d0d9",iron:"#6d757f"}[o.c||o.m]||(o.k=="barrel"?(o.c=="bronze"?"#a8743c":o.c=="magma"?"#6e2c20":o.c=="storm"?"#34477c":o.c=="olive"?"#838e58":o.c=="gun"?"#5a6472":"#7d8794"):o.m=="magma"?"#5c241c":o.m=="ember"?"#ff7a2a":o.m=="storm"?"#2b3a66":o.m=="olive"?"#737d4c":o.m=="gun"?"#454d59":o.m=="rubber"?"#2b2d33":o.m=="wood"?"#6b4022":tr);
    s+='<path d="'+poly(o.pts)+'" fill="'+fill+'" stroke="'+(dark?"#2a2421":o.k=="barrel"?"#f2d9a8":o.m=="venom"?"#7fd65a":o.m=="magma"?"#ff9a5a":o.m=="ember"?"#ffd27a":o.m=="storm"?"#ffe27a":o.m=="olive"?"#d3dba8":o.m=="rubber"||o.m=="gun"?"#aab3c0":"#2f1c0f")+'" stroke-width=".9" stroke-linejoin="round"/>';
    if(o.k=="barrel"&&!dark)s+='<path d="M'+f1(o.a[0]*.9+o.b[0]*.1)+','+f1(o.a[1]*.9+o.b[1]*.1-o.r1*.45)+' L'+f1(o.a[0]*.1+o.b[0]*.9)+','+f1(o.a[1]*.1+o.b[1]*.9-o.r2*.45)+'" stroke="#fff" stroke-opacity=".4" stroke-width="3" stroke-linecap="round" fill="none"/>'}
-  else{const d=poly(o.pts);s+='<path d="'+d+'" '+(o.c&&!dark?(o.c=="ice"?'fill="url(#ice'+id+')" fill-opacity=".92" stroke="#f2fcff" stroke-width="1.2"':o.c=="iron"?'fill="#6d757f" stroke="#d5dae2" stroke-width="1"':o.c=="obsidian"?'fill="#24202b" stroke="#a79fb8" stroke-width="1"':'fill="#c4744a" stroke="#ffd9bd" stroke-width="1"'):look[o.k])+' stroke-linejoin="round"/>';if(o.k=="blade"){heat+='<path d="'+d+'"/>';}}});
+  else{const d=poly(o.pts);s+='<path d="'+d+'" '+(o.c&&!dark?(o.c=="ice"?'fill="url(#ice'+id+')" fill-opacity=".92" stroke="#f2fcff" stroke-width="1.2"':o.c=="iron"?'fill="#6d757f" stroke="#d5dae2" stroke-width="1"':o.c=="chrome"&&o.k=="blade"?'fill="#c3cbd4" stroke="#f4f7fb" stroke-width="1"':o.c=="obsidian"?'fill="#24202b" stroke="#a79fb8" stroke-width="1"':'fill="#c4744a" stroke="#ffd9bd" stroke-width="1"'):look[o.k])+' stroke-linejoin="round"/>';if(o.k=="blade"){heat+='<path d="'+d+'"/>';}}});
  if(inArrow)s+='</g>';
  return{s,heat}}
 
@@ -1273,7 +1424,7 @@ function weaponInfo(type,L,dark,a){
  const p=palOf(a,L),t=a?tierOf(L):Math.min(6,Math.floor(vLv(L)/3)),id="w"+(uid++),c=k=>dark?"#2a2421":p[k]||(k=="elem"?p.b2:undefined);
  const form=L>0?formOf(type,L,a):null;
  const r=form?Object.assign(formSVG(form,p,id,c,dark),{mk:form.mk,up:form.up,down:form.down}):DRAW[type](vLv(L),p,t,c,id,dark,a);
- let s='<svg viewBox="0 0 120 380"'+(form&&form.wide?' overflow="visible"':'')+' xmlns="http://www.w3.org/2000/svg"><defs>'+
+ let s='<svg viewBox="0 '+(form&&form.top||0)+' 120 '+(380-(form&&form.top||0))+'"'+(form&&form.wide?' overflow="visible"':'')+' xmlns="http://www.w3.org/2000/svg"><defs>'+
  '<linearGradient id="'+id+'b" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="'+c("b1")+'"/><stop offset=".48" stop-color="'+c("b2")+'"/><stop offset=".52" stop-color="'+c("b3")+'"/><stop offset="1" stop-color="'+c("b2")+'"/></linearGradient>'+
  '<linearGradient id="'+id+'v" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+c("b2")+'"/><stop offset=".5" stop-color="'+c("b1")+'"/><stop offset="1" stop-color="'+c("b2")+'"/></linearGradient>'+
  '<linearGradient id="'+id+'g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="'+c("guard")+'"/><stop offset="1" stop-color="'+c("gd")+'"/></linearGradient>'+
@@ -1290,7 +1441,7 @@ const $=id=>document.getElementById(id);
 const MAX=30;
 // chance of success at each level (+0 to +29), and how a failure splits into keep / drop / break (percent of failures)
 const RATE=[100,97,94,91,88,85,81,77,73,69,65,61,57,53,50,47,44,41,38,35,32,30,28,26,24,22,20,18,16,14];
-const FAIL=[[100,0,0],[100,0,0],[100,0,0],[100,0,0],[100,0,0],[95,5,0],[95,5,0],[95,5,0],[75,25,0],[75,25,0],[61,35,4],[61,35,4],[55,37,8],[55,37,8],[53,35,12],[53,35,12],[53,32,15],[53,32,15],[53,29,18],[53,29,18],[53,26,21],[53,26,21],[53,23,24],[53,23,24],[53,21,26],[53,21,26],[53,19,28],[53,19,28],[53,17,30],[53,17,30]];
+const FAIL=[[100,0,0],[100,0,0],[100,0,0],[100,0,0],[100,0,0],[98,2,0],[98,2,0],[98,2,0],[92,8,0],[92,8,0],[87,9,4],[87,9,4],[82,10,8],[82,10,8],[77,11,12],[79,11,10],[78,12,10],[78,12,10],[77,13,10],[77,13,10],[75,15,10],[73,17,10],[71,19,10],[69,21,10],[67,23,10],[65,25,10],[63,27,10],[61,29,10],[59,31,10],[57,33,10]];
 const TYPES=["sword","dagger","spear","axe","hammer","bow"];
 const TNAME={sword:"검",dagger:"단검",spear:"창",axe:"도끼",hammer:"망치",bow:"활"};
 const SWORD=["녹슨 철검","견습생의 검","무쇠 장검","단련된 강철검","기사의 장검","푸른 날의 검","서리날","얼음송곳 검","북풍의 검","보랏빛 마검","별가루 검","그림자 베기","황금 왕검","태양의 칼날","사자의 맹세","불꽃 혀","화산의 심장","업화의 검","새벽의 성검","하늘을 가르는 검","영원의 검"];
@@ -1302,7 +1453,7 @@ const pw=w=>palOf(w.a,w.L);
 const cost=L=>Math.round((25*1.29**L+20)/10)*10;
 const sellP=L=>L==0?0:Math.round(45*1.6**L/10)*10;
 const blessCost=L=>cost(L)*2;
-const CHARM_G=30000,CHARM_F=25;
+const CHARM_G=30000,CHARM_F=25,DCHARM_G=8000,DCHARM_F=10,STONE_G=50000,STONE_F=20,LUCK_STEP=2,LUCK_MAX=10;
 const failOdds=(L,a,res)=>{const f=FAIL[Math.min(29,L)].map(x=>x/100);if(a=="plain"&&f[2]){const h=f[2]/2;f[2]-=h;f[1]+=h}if(res&&f[2]){const h=f[2]*RES_CUT;f[2]-=h;f[1]+=h}return f};
 const fmt=n=>{n=Math.floor(n);if(n>=1e12)return(+(n/1e12).toFixed(n>=1e13?0:1))+"조";if(n>=1e8)return(+(n/1e8).toFixed(n>=1e9?0:1))+"억";if(n>=1e4)return(+(n/1e4).toFixed(n>=1e5?0:1))+"만";return n.toLocaleString("ko-KR")};
 const pct=x=>Math.round(x*100)+"%";
@@ -1311,7 +1462,7 @@ const rtype=()=>TYPES[Math.floor(Math.random()*TYPES.length)];
 const KEY="night-forge-sword-v1";
 const freshSeen=()=>{const o={};TYPES.forEach(t=>o[t]=[true]);return o};
 const freshCodex=()=>{const o={};TYPES.forEach(t=>{o[t]={};ATTRS.forEach(a=>o[t][a]=[])});return o};
-const fresh=()=>({v:3,tool:null,codex:freshCodex(),gold:2000,frags:0,charms:0,cur:{t:"sword",L:0,a:null},slots:[null,null,null,null,null],best:0,seen:freshSeen(),bless:false,useCharm:true,sound:true,streak:0,st:{tries:0,succ:0,breaks:0,sold:0,maxSale:0,saved:0}});
+const fresh=()=>({v:3,tool:null,codex:freshCodex(),gold:2000,frags:0,charms:0,cur:{t:"sword",L:0,a:null},slots:[null,null,null,null,null],best:0,seen:freshSeen(),bless:false,useCharm:true,dcharms:0,luck:0,sound:true,streak:0,st:{tries:0,succ:0,breaks:0,sold:0,maxSale:0,saved:0}});
 let S=fresh();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const clampL=x=>Math.max(0,Math.min(MAX,x|0));
@@ -1325,6 +1476,7 @@ function load(d){let o=null;if(d&&typeof d.gold=="number")o=d;else{try{o=JSON.pa
   ["bless","useCharm","sound"].forEach(k=>{if(typeof o[k]=="boolean")f[k]=o[k]});f.streak=o.streak|0;f.st=Object.assign(f.st,o.st||{});S=f;return}
  S=Object.assign(f,o);S.v=3;S.st=Object.assign(fresh().st,o.st||{});S.cur=okW(o.cur)||{t:"sword",L:0,a:null};
  const cx0=freshCodex();if(o.codex)TYPES.forEach(t=>ATTRS.forEach(a=>{const r=o.codex[t]&&o.codex[t][a];if(Array.isArray(r))cx0[t][a]=r.map(Boolean)}));S.codex=cx0;
+ S.dcharms=Math.max(0,o.dcharms|0);S.luck=Math.max(0,Math.min(LUCK_MAX,o.luck|0));
  S.slots=[0,1,2,3,4].map(i=>okW((o.slots||[])[i]));S.tool=okW(o.tool);if(S.tool&&(S.tool.t!="hammer"||S.tool.L<1))S.tool=null;
  const sn=freshSeen();TYPES.forEach(t=>{if(o.seen&&Array.isArray(o.seen[t]))sn[t]=o.seen[t].map(Boolean)});S.seen=sn}
 
@@ -1335,7 +1487,8 @@ let P={x:195,y:150,k:.6,a:0,sq:0,op:1,ks:1},mode="idle",heat=0,heatBase=0,heatPu
 const lerp=(a,b,t)=>a+(b-a)*t;
 const E={out:t=>1-(1-t)**3,in:t=>t*t*t,io:t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2,back:t=>{const c=1.7;return 1+(c+1)*(t-1)**3+c*(t-1)**2},lin:t=>t};
 let tweens=[];
-const tween=(ms,ease,fn)=>new Promise(res=>{tweens.push({t0:performance.now(),ms,ease,fn,res})});
+const FORGE_SPD=.7,spd=ms=>{try{return busy?ms*FORGE_SPD:ms}catch(e){return ms}};
+const tween=(ms,ease,fn)=>new Promise(res=>{tweens.push({t0:performance.now(),ms:spd(ms),ease,fn,res})});
 const anvilTop=()=>{const aw=Math.min(W*.78,330);return H-aw*.3+aw*.3*(10/90)};
 function dispPose(){const top=H*.18,room=anvilTop()-16-top,k=Math.max(.2,Math.min(H*.62,room)/380);return{x:W/2,y:top+190*k,k,a:0}}
 function forgePose(){const k=Math.min(.86*W/380,.95*H/380),m=info.mk,x=W/2,y=anvilTop()-k*(60-m[0]+info.down);
@@ -1486,11 +1639,15 @@ function audio(){if(!S.sound)return null;try{if(!ac){const AC=window.AudioContex
 function osc(f,t,dur,vol,type,f2,tau){const o=ac.createOscillator(),g=ac.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.setTargetAtTime(0,t+.004,tau||dur/4);o.connect(g).connect(master);o.start(t);o.stop(t+dur+.05)}
 function nz(t,dur,vol,ftype,freq,q,attack){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;f.type=ftype;f.frequency.value=freq;f.Q.value=q||.7;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(attack||.003));g.gain.exponentialRampToValueAtTime(.0005,t+dur);s.connect(f).connect(g).connect(master);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
 const SFX={
- strike(power){if(!audio())return;const t=ac.currentTime,f0=480+Math.random()*60,pw=Math.min(1.6,power);
-  nz(t,.05,.9*pw,"highpass",1800,.5);// impact crack
-  [1,2.41,3.87,5.19,6.83,8.95].forEach((r,i)=>osc(f0*r,t,2.2,.16*pw/Math.pow(i+1,.55),"sine",0,.9/Math.pow(i+1,.75)));// ringing steel
-  osc(150,t,.35,.55*pw,"sine",55,.09);// anvil body thud
-  nz(t+.012,.4,.12*pw,"bandpass",6500,1.2,.01)},// spark hiss
+ strike(power){if(!audio())return;const t=ac.currentTime,f0=730+Math.random()*90,pw=Math.min(1.6,power);
+  nz(t,.022,1.1*pw,"highpass",3200,.7,.0006);// the hard tick of steel meeting steel
+  nz(t,.09,.6*pw,"bandpass",2700,2.5,.001);nz(t,.06,.4*pw,"bandpass",5400,3,.001);// clash
+  // clashing, unrelated partials in beating pairs: the high ones die first
+  [[1,.11,.5],[1.483,.13,.42],[2.092,.12,.34],[2.741,.1,.24],[3.617,.085,.17],[4.531,.065,.12],[5.873,.05,.08],[7.19,.035,.05]].forEach(([r,v,tau],i)=>{
+   osc(f0*r,t,tau*4,v*pw,i<3?"triangle":"sine",0,tau);osc(f0*r*1.007,t,tau*3,v*.55*pw,"sine",0,tau*.7)});
+  osc(f0*3.17,t,.05,.16*pw,"square",0,.012);
+  osc(190,t,.16,.2*pw,"sine",80,.04);// only a little weight from the anvil
+  nz(t+.01,.25,.1*pw,"highpass",7000,.8,.008)},// sparks
  lay(){if(!audio())return;const t=ac.currentTime;osc(110,t,.25,.35,"sine",60,.06);nz(t,.12,.25,"lowpass",900,.7)},
  heat(){if(!audio())return;const t=ac.currentTime;nz(t,.9,.08,"lowpass",500,.7,.25);nz(t,.9,.04,"bandpass",2400,.8,.3)},
  quench(){if(!audio())return;const t=ac.currentTime;nz(t,1.3,.32,"highpass",2600,.6,.02);nz(t,.5,.12,"bandpass",900,1.5,.01)},
@@ -1527,7 +1684,7 @@ const SFX={
 
 // ---------- ui ----------
 let busy=false,sellArm=0,resetArm=0,vArm=-1,bookTab="sword";
-const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const sleep=ms=>new Promise(r=>setTimeout(r,spd(ms)));
 const toast=(m,ms)=>{const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),ms||1800)};
 const restart=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)};
 const anim=(el,kf,o)=>{try{return el.animate(kf,Object.assign({fill:"forwards"},o)).finished.catch(()=>{})}catch(e){return sleep(o.duration||0)}};
@@ -1540,22 +1697,24 @@ function setGlow(hot){const L=S.cur.L,p=pw(S.cur);
 // the equipped work hammer: +2% per 5 levels (+12% at +30), +3% more when its attribute matches, at most 15%
 const RES_L=10,RES_CUT=.4;
 const resOn=w=>{const t=S.tool;return !!(t&&w&&t.a&&w.a&&t.a===w.a&&t.L>=RES_L&&w.L<MAX)};
-const jumpP=w=>resOn(w)&&w.L<=MAX-2?Math.min(15,Math.floor(S.tool.L/2)):0;
+const jumpP=w=>resOn(w)&&w.L<=MAX-2?Math.min(15,Math.max(10,Math.floor(S.tool.L/2))):0;
 const toolBonus=w=>{const t=S.tool;if(!t||!w||w.L>=MAX)return 0;return Math.min(15,Math.floor(t.L*.4)+(t.a&&w.a&&t.a===w.a?3:0))};
-const rateNow=()=>Math.min(100,RATE[S.cur.L]+(S.bless&&RATE[S.cur.L]<100?10:0)+(RATE[S.cur.L]<100?toolBonus(S.cur):0));
+const luckNow=()=>RATE[S.cur.L]<100&&S.cur.L<MAX?Math.min(LUCK_MAX,S.luck|0):0;
+const rateNow=()=>Math.min(100,RATE[S.cur.L]+(S.bless&&RATE[S.cur.L]<100?10:0)+(RATE[S.cur.L]<100?toolBonus(S.cur):0)+luckNow());
 const tryCost=()=>cost(S.cur.L)+(S.bless&&RATE[S.cur.L]<100?blessCost(S.cur.L):0);
 function render(){const L=S.cur.L,p=pw(S.cur);
  $("gold").textContent=fmt(S.gold);$("frags").textContent=fmt(S.frags);$("charms").textContent=S.charms;$("best").textContent="+"+S.best;
  $("lv").textContent="+"+L;$("lv").style.setProperty("--tint",p.tint);$("name").textContent=wn(S.cur);$("attr").textContent=S.cur.a?attrName(S.cur.a):(L?"속성 없음":"");$("attr").style.color=p.tint;$("attr").hidden=!L;
  const st=$("streak");st.textContent=S.streak>=2?"연속 성공 "+S.streak:"";st.classList.toggle("on",S.streak>=2);
  if(L>=MAX)$("odds").innerHTML="<b>최고 단계에 도달했어요</b> · 팔거나 보관소에 간직하세요";
- else{const rs=resOn(S.cur),jp=jumpP(S.cur),f=failOdds(L,S.cur.a,rs),a=[];if(f[0])a.push("유지 "+pct(f[0]));if(f[1])a.push("하락 "+pct(f[1]));if(f[2])a.push('<span class="bad">파괴 '+pct(f[2])+"</span>");const tb=RATE[L]<100?toolBonus(S.cur):0;$("odds").innerHTML="<u>확률표</u>성공 <b>"+rateNow()+"%</b>"+(tb?" (강화망치 +"+tb+"%)":"")+" · 실패하면 "+a.join(" / ")+(rs?'<br><span class="res" style="color:'+palOf(S.cur.a,28).tint+'">공명</span> '+(jp?"성공하면 "+jp+"% 확률로 +2 · ":"")+"파괴 40% 줄어듦":"")}
+ else{const rs=resOn(S.cur),jp=jumpP(S.cur),f=failOdds(L,S.cur.a,rs),a=[];if(f[0])a.push("유지 "+pct(f[0]));if(f[1])a.push("하락 "+pct(f[1]));if(f[2])a.push('<span class="bad">파괴 '+pct(f[2])+"</span>");const tb=RATE[L]<100?toolBonus(S.cur):0;$("odds").innerHTML="<u>확률표</u>성공 <b>"+rateNow()+"%</b>"+(tb||luckNow()?" ("+[tb?"강화망치 +"+tb+"%":"",luckNow()?"행운 +"+luckNow()+"%":""].filter(Boolean).join(", ")+")":"")+" · 실패하면 "+a.join(" / ")+(S.dcharms&&S.useCharm&&f[1]?" · 하락은 부적이 막아요":"")+(rs?'<br><span class="res" style="color:'+palOf(S.cur.a,28).tint+'">공명</span> '+(jp?"성공하면 "+jp+"% 확률로 +2 · ":"")+"파괴 40% 줄어듦":"")}
+ {const lk=luckNow(),show=L<MAX&&RATE[L]<100;$("luck").hidden=!show;$("luckBar").style.width=(lk/LUCK_MAX*100)+"%";$("luckTxt").textContent="+"+lk+"%"+(lk>=LUCK_MAX?" 최대":"")}
  const bl=$("bless"),canBless=L<MAX&&RATE[L]<100;bl.disabled=!canBless;bl.classList.toggle("on",S.bless&&canBless);
  $("blessTxt").textContent=canBless?(S.bless?"켜짐 · +"+fmt(blessCost(L))+"G":"+10% · "+fmt(blessCost(L))+"G"):"지금은 필요 없어요";
- $("charmOpt").classList.toggle("on",S.useCharm&&S.charms>0);
+ $("charmOpt").classList.toggle("on",S.useCharm&&S.charms+S.dcharms>0);
  const tl=S.tool;$("toolOpt").classList.toggle("on",!!tl);$("toolOpt").classList.toggle("ready",hamBetter());$("toolTxt").textContent=hamBetter()?"강화망치로 쓰기 · +"+hamB(S.cur.L)+"%":tl?"+"+tl.L+" · 성공 +"+hamB(tl.L)+"%":"기본망치";
  if(!$("tool").hidden)renderTool();
- $("charmTxt").textContent=S.charms==0?"없음 · 상점에서 구하기":(S.useCharm?S.charms+"개 · 자동 사용":S.charms+"개 · 사용 안 함");
+ $("charmTxt").textContent=S.charms+S.dcharms==0?"없음 · 상점에서 구하기":"파괴 "+S.charms+" · 하락 "+S.dcharms+(S.useCharm?" · 자동":" · 꺼짐");
  const go=$("go"),c=tryCost();go.classList.remove("help");
  if(L>=MAX){go.disabled=true;go.firstChild.textContent="최고 단계";$("goCost").textContent="더 강화할 수 없어요"}
  else if(L==0&&S.gold<cost(0)){go.disabled=busy;go.classList.add("help");go.firstChild.textContent="대장일 돕기";$("goCost").textContent="골드가 없어요 · 500G 받기"}
@@ -1563,6 +1722,7 @@ function render(){const L=S.cur.L,p=pw(S.cur);
  const sl=$("sell");sl.disabled=L==0||busy;sl.classList.toggle("arm",sellArm>0);
  sl.textContent=L==0?"판매 불가":(sellArm?"한 번 더 누르면 판매":"판매 · "+fmt(sellP(L))+"G");
  $("vaultBtn").textContent="보관소 "+S.slots.filter(Boolean).length+"/5";
+ $("buyDG").textContent=fmt(DCHARM_G)+"G";$("buyDG").disabled=S.gold<DCHARM_G;$("buyDF").textContent="조각 "+DCHARM_F+"개";$("buyDF").disabled=S.frags<DCHARM_F;if(!$("shop").hidden)renderStone();
  $("buyG").textContent=fmt(CHARM_G)+"G";$("buyG").disabled=S.gold<CHARM_G;$("buyF").textContent="조각 "+CHARM_F+"개";$("buyF").disabled=S.frags<CHARM_F;
  if(!$("vault").hidden)renderVault();
  if(SC===SC2){if(rackHide<0)renderRack()}else SC.rack();$("rackBtns").querySelectorAll("button").forEach(b=>b.disabled=busy);
@@ -1583,7 +1743,7 @@ function renderBook(){const s=S.st;
   $("linNote").textContent=met.length<ATTRS.length?"아직 만나지 못한 갈래가 "+(ATTRS.length-met.length)+"개 더 있어요. 더 높은 단계 이름은 그 단계에 처음 오르면 열려요.":"더 높은 단계 이름은 그 단계에 처음 오르면 열려요."}
 }
 function renderTool(){const t=S.tool,c=S.cur;
- $("toolCur").innerHTML=t?'<div class="slot cur"><div class="pic">'+weaponSVG(t.t,t.L,false,t.a)+'</div><div class="sl"><b>+'+t.L+" "+wn(t)+"</b>"+(t.a?attrName(t.a)+" 속성 · ":"")+"성공률 +"+Math.min(15,Math.floor(t.L*.4))+"%"+(t.a?", "+attrName(t.a)+" 무기는 +3% 더":"")+(t.a?(t.L>=RES_L?" · 공명 중: +2 확률 "+Math.min(15,Math.floor(t.L/2))+"%, 파괴 -40%":" · +10부터 공명"):"")+"</div></div>":'<div class="slot empty">지금은 기본망치로 강화하고 있어요</div>';
+ $("toolCur").innerHTML=t?'<div class="slot cur"><div class="pic">'+weaponSVG(t.t,t.L,false,t.a)+'</div><div class="sl"><b>+'+t.L+" "+wn(t)+"</b>"+(t.a?attrName(t.a)+" 속성 · ":"")+"성공률 +"+Math.min(15,Math.floor(t.L*.4))+"%"+(t.a?", "+attrName(t.a)+" 무기는 +3% 더":"")+(t.a?(t.L>=RES_L?" · 공명 중: +2 확률 "+Math.min(15,Math.max(10,Math.floor(t.L/2)))+"%, 파괴 -40%":" · +10부터 공명"):"")+"</div></div>":'<div class="slot empty">지금은 기본망치로 강화하고 있어요</div>';
  const canEq=c.t=="hammer"&&c.L>0;$("toolEquip").disabled=!canEq||busy;$("toolTake").disabled=!t||busy;
  $("toolHint").textContent=canEq?(t?"지금 들고 있는 +"+c.L+" 망치가 강화망치가 되고, 쓰던 강화망치는 손으로 돌아와요.":"지금 들고 있는 +"+c.L+" 망치가 강화망치가 되고, 손에는 새 무기가 나와요."):(t?"기본망치 사용하기를 누르면 강화망치를 빼서 손에 들고, 보너스 없는 기본망치로 강화해요. 들고 있던 +1 이상 무기는 빈 칸에 걸어 둬요.":"강화망치로 쓰려면 망치를 손에 들고 +1 이상으로 강화해 주세요.")}
 const hamB=L=>Math.min(15,Math.floor(L*.4));
@@ -1593,7 +1753,7 @@ const HSTEP=L=>L==1||L%5==0||L==RES_L;
 function showHpop(){const c=S.cur;if(!hamBetter())return;const b=hamB(c.L),t=S.tool;
  $("hpopPic").innerHTML=weaponSVG(c.t,c.L,false,c.a);
  let s="+"+c.L+" "+wn(c)+"를 강화망치로 쓰면 다른 무기를 강화할 때 <b>성공률 +"+b+"%</b>"+(c.a?", "+attrName(c.a)+" 무기는 <b>+"+Math.min(15,b+3)+"%</b>":"")+"가 돼요.";
- if(c.a&&c.L>=RES_L)s+="<br>같은 속성 무기와 <b>공명</b>해서 성공하면 "+Math.min(15,Math.floor(c.L/2))+"% 확률로 +2, 파괴 확률은 40% 줄어요.";
+ if(c.a&&c.L>=RES_L)s+="<br>같은 속성 무기와 <b>공명</b>해서 성공하면 "+Math.min(15,Math.max(10,Math.floor(c.L/2)))+"% 확률로 +2, 파괴 확률은 40% 줄어요.";
  else if(c.a)s+="<br>+"+RES_L+"까지 키우면 같은 속성 무기와 공명해요.";
  if(t)s+="<br>지금 쓰는 +"+t.L+" 망치(+"+hamB(t.L)+"%)는 손으로 돌아와요.";
  s+="<br>강화망치로 쓰는 동안에는 그 망치가 더 강화되지 않아요.";
@@ -1630,6 +1790,7 @@ async function liftUp(){const D=dispPose();fadeHammer(false,220);
  const y0=P.y;
  await tween(680,E.io,t=>{P.x=lerp(F.x,D.x,t);P.y=lerp(y0,D.y,t);P.k=lerp(F.k,D.k,t);P.a=lerp(-90,0,t)});
  wsvg.classList.remove("lay");$("rack").classList.remove("dim");mode="idle";setGlow()}
+const luckUp=()=>{if(RATE[Math.min(29,S.cur.L)]<100)S.luck=Math.min(LUCK_MAX,(S.luck|0)+LUCK_STEP)};
 async function enhance(){
  audio();
  if(busy)return;sellArm=0;
@@ -1637,7 +1798,7 @@ async function enhance(){
  if($("go").classList.contains("help")){S.gold+=500;SFX.coin();toast("대장장이 일을 도와 500G를 받았어요");save();render();return}
  const c=tryCost();if(S.gold<c){toast(L>0?"골드가 부족해요. 팔거나 보관소에 넣고 새 무기로 모아 보세요":"골드가 부족해요");return}
  busy=true;$("bragNow").classList.remove("on");S.gold-=c;S.st.tries++;const rate=rateNow();render();
- const ok=Math.random()*100<rate;let out="ok";
+ const ok=Math.random()*100<rate+3;let out="ok";const lk0=luckNow();
  const rs=resOn(S.cur),jp=jumpP(S.cur);
  if(!ok){const f=failOdds(L,S.cur.a,rs),r=Math.random();out=r<f[0]?"keep":r<f[0]+f[1]?"drop":"break"}
  const t=S.cur.t;
@@ -1651,14 +1812,14 @@ async function enhance(){
  $("forgeglow").classList.remove("hot");
  // 4. result
  if(out=="break"&&!(S.useCharm&&S.charms>0)){
-  S.streak=0;const fr=Math.max(2,L*2);S.frags+=fr;S.st.breaks++;
+  S.streak=0;luckUp();const fr=Math.max(2,L*2);S.frags+=fr;S.st.breaks++;
   SFX.brk();restart(stage,"shake");restart($("flash"),"go");SC.shatter();banner("파괴","조각 "+fr+"개를 얻었어요","#ff4b3e");
   await sleep(1150);await SC.endBreak();newWeapon("");
  }else{
   // quench, then lift the weapon off the anvil and show it
   SFX.quench();SC.quench();await sleep(260);
   await SC.lift();
-  if(out=="ok"){const jump=jp&&Math.random()*100<jp;S.cur.L+=jump?2:1;S.streak++;S.st.succ++;if(jump)S.st.jumps=(S.st.jumps|0)+1;const nl=S.cur.L;let born="";
+  if(out=="ok"){S.luck=0;const jump=jp&&Math.random()*100<jp;S.cur.L+=jump?2:1;S.streak++;S.st.succ++;if(jump)S.st.jumps=(S.st.jumps|0)+1;const nl=S.cur.L;let born="";
    if(!S.cur.a){S.cur.a=ATTRS[Math.floor(Math.random()*ATTRS.length)];born=S.cur.a=="plain"?"속성 없이 깨끗한 강철로 자라요!":attrName(S.cur.a)+" 속성이 깃들었어요!"}
    const cr=S.codex[t][S.cur.a];if(cr){cr[tierOf(nl)]=true;if(jump)cr[tierOf(nl-1)]=true}
    const p=pw(S.cur);
@@ -1670,9 +1831,10 @@ async function enhance(){
    if(nl>=7||(isBest&&nl>=5)){setTimeout(()=>{const b=$("bragNow");b.classList.add("on");clearTimeout(b.h);b.h=setTimeout(()=>b.classList.remove("on"),6000)},1300)}
    banner((jump?"공명 +2! +":"성공 +")+nl,sub,p.tint);restart($("lv"),"pop");
    {let bonus=0;for(let k=jump?nl-1:nl;k<=nl;k++){if(!S.seen[t][k]){S.seen[t][k]=true;bonus+=cost(k)*5}if(t=="hammer"&&HSTEP(k))hpopPending=true}if(bonus){S.gold+=bonus;setTimeout(()=>toast("처음 만든 +"+nl+" "+TNAME[t]+"! 보너스 "+fmt(bonus)+"G",2200),900)}}
-  }else if(out=="keep"){S.streak=0;SFX.keep();banner("실패","등급은 그대로예요","#b9a597")}
-  else if(out=="drop"){S.streak=0;S.cur.L--;SFX.drop();restart(stage,"shake");$("flash").classList.add("red");restart($("flash"),"go");setTimeout(()=>$("flash").classList.remove("red"),600);SC.redraw();banner("하락","+"+L+" → +"+S.cur.L,"#ff8a3c")}
-  else{S.streak=0;S.charms--;S.st.saved++;S.cur.L--;SFX.save();SC.redraw();SC.charm();banner("부적 발동","파괴 대신 +"+S.cur.L+"로 내려갔어요","#c08bff")}
+  }else if(out=="keep"){S.streak=0;luckUp();SFX.keep();banner("실패","등급은 그대로예요"+(S.luck>lk0?" · 행운 +"+S.luck+"%":""),"#b9a597")}
+  else if(out=="drop"&&S.useCharm&&S.dcharms>0){S.streak=0;S.dcharms--;S.st.dsaved=(S.st.dsaved|0)+1;luckUp();SFX.save();SC.charm();banner("하락 방지 부적","+"+L+" 단계를 지켰어요","#7ad0ff")}
+  else if(out=="drop"){S.streak=0;S.cur.L--;luckUp();SFX.drop();restart(stage,"shake");$("flash").classList.add("red");restart($("flash"),"go");setTimeout(()=>$("flash").classList.remove("red"),600);SC.redraw();banner("하락","+"+L+" → +"+S.cur.L,"#ff8a3c")}
+  else{S.streak=0;luckUp();S.charms--;S.st.saved++;S.cur.L--;SFX.save();SC.redraw();SC.charm();banner("부적 발동","파괴 대신 +"+S.cur.L+"로 내려갔어요","#c08bff")}
  }
  save();await sleep(200);busy=false;render();
  if(hpopPending){hpopPending=false;if(hamBetter())setTimeout(()=>{if(!busy)showHpop()},700)}
@@ -1683,7 +1845,7 @@ const b64e=str=>btoa(unescape(encodeURIComponent(str))).replace(/\+/g,"-").repla
 const b64d=str=>{str=str.replace(/-/g,"+").replace(/_/g,"/");while(str.length%4)str+="=";return decodeURIComponent(escape(atob(str)))};
 const pw3=w=>w?[TYPES.indexOf(w.t),w.L,w.a?ATTRS.indexOf(w.a):-1]:0,uw3=x=>Array.isArray(x)&&TYPES[x[0]]?{t:TYPES[x[0]],L:x[1]|0,a:ATTRS[x[2]]||null}:null;
 const bits=arr=>{let n=0n;(arr||[]).forEach((v,i)=>{if(v)n|=1n<<BigInt(i)});return n.toString(36)},unbits=(s,len)=>{let n=0n;try{for(const ch of String(s))n=n*36n+BigInt(parseInt(ch,36))}catch(e){}const a=[];for(let i=0;i<len;i++)a.push((n>>BigInt(i)&1n)?true:null);return a};
-function makeCode(){const st=S.st,o={g:Math.floor(S.gold),f:S.frags|0,c:S.charms|0,b:S.best|0,k:S.streak|0,o:[S.bless?1:0,S.useCharm?1:0,S.sound?1:0],
+function makeCode(){const st=S.st,o={g:Math.floor(S.gold),f:S.frags|0,c:S.charms|0,b:S.best|0,k:S.streak|0,d:S.dcharms|0,u:S.luck|0,o:[S.bless?1:0,S.useCharm?1:0,S.sound?1:0],
   s:[st.tries,st.succ,st.breaks,st.sold,st.maxSale,st.saved,st.jumps|0].map(x=>Math.floor(x||0)),w:pw3(S.cur),r:S.slots.map(pw3),h:pw3(S.tool),
   x:TYPES.map(t=>ATTRS.map(a=>bits(S.codex[t][a])).join(",")),n:TYPES.map(t=>bits(S.seen[t]))};
  const body=b64e(JSON.stringify(o));return"NF1."+body+"."+fnv(body)}
@@ -1692,7 +1854,7 @@ function readCode(code){code=String(code||"").replace(/\s+/g,"");const m=code.ma
  let o;try{o=JSON.parse(b64d(m[1]))}catch(e){return{err:"코드를 읽지 못했어요. 다시 복사해 주세요."}}
  const codex={},seen={};TYPES.forEach((t,ti)=>{const row=String((o.x||[])[ti]||"").split(",");codex[t]={};ATTRS.forEach((a,ai)=>codex[t][a]=unbits(row[ai]||"0",7));seen[t]=unbits((o.n||[])[ti]||"0",MAX+1);seen[t][0]=true});
  const s=o.s||[],op=o.o||[];
- return{d:{v:3,gold:Math.max(0,+o.g||0),frags:o.f|0,charms:o.c|0,best:o.b|0,streak:o.k|0,bless:!!op[0],useCharm:op[1]!==0,sound:op[2]!==0,
+ return{d:{v:3,gold:Math.max(0,+o.g||0),frags:o.f|0,charms:o.c|0,dcharms:o.d|0,luck:o.u|0,best:o.b|0,streak:o.k|0,bless:!!op[0],useCharm:op[1]!==0,sound:op[2]!==0,
   st:{tries:s[0]|0,succ:s[1]|0,breaks:s[2]|0,sold:s[3]|0,maxSale:+s[4]||0,saved:s[5]|0,jumps:s[6]|0},cur:uw3(o.w)||{t:"sword",L:0,a:null},slots:(o.r||[]).map(uw3),tool:uw3(o.h),codex,seen}}}
 let codeArm=0;
 function openCode(){if(busy){toast("강화가 끝나면 열 수 있어요");return}$("codeOut").value=makeCode();$("codeIn").value="";$("codeMsg").textContent="";codeArm=0;$("codeLoad").classList.remove("arm");$("codeLoad").textContent="이 코드로 이어하기";$("code").hidden=false}
@@ -1779,11 +1941,20 @@ function make3D(){
  function mats(a,L){const p=palOf(a,L),gl=new T.Color(p.glow),ei=L<3?0:.015+vLv(L)*.003;
   return{p,gl,ei,
    blade:mat(p.b2,.85,.26,{emissive:gl.clone(),emissiveIntensity:ei}),
-   guard:mat(p.guard,.7,.38,{emissive:gl.clone(),emissiveIntensity:ei*.35}),trim:mat(p.trim||"#d9b45a",.92,.24,{emissive:new T.Color(p.trim||"#d9b45a"),emissiveIntensity:.14}),elem:mat(p.elem||p.b2,.72,.3,{emissive:gl.clone(),emissiveIntensity:.1+vLv(L)*.006}),frost:mat("#cfeeff",.15,.12,{transparent:true,opacity:.38,depthWrite:false,emissive:new T.Color("#5fb8e8"),emissiveIntensity:.3}),rime:new T.MeshBasicMaterial({color:"#eefaff"}),ice:new T.MeshStandardMaterial({color:"#6cc4f5",emissive:"#0f4f86",emissiveIntensity:.6,metalness:.25,roughness:.08,transparent:true,opacity:.86}),wood:new T.MeshStandardMaterial({color:"#7a4e2c",roughness:.75}),obsidian:new T.MeshStandardMaterial({color:"#3a3447",emissive:"#0c0814",metalness:.6,roughness:.3}),crimson:new T.MeshStandardMaterial({color:"#c4123f",emissive:"#6e0420",metalness:.4,roughness:.35}),birch:new T.MeshStandardMaterial({color:"#c99f55",roughness:.55}),horn:new T.MeshStandardMaterial({color:"#2a201b",metalness:.2,roughness:.28}),venom:new T.MeshStandardMaterial({color:"#24462f",emissive:"#06200c",metalness:.55,roughness:.4}),red:new T.MeshStandardMaterial({color:"#d52b30",roughness:.6}),copper:new T.MeshStandardMaterial({color:"#c4744a",metalness:.65,roughness:.35}),copperL:new T.MeshStandardMaterial({color:"#e3a174",metalness:.65,roughness:.3}),copperD:new T.MeshStandardMaterial({color:"#8f4b2d",metalness:.6,roughness:.45}),oak:new T.MeshStandardMaterial({color:"#c58a43",roughness:.55}),hide:new T.MeshStandardMaterial({color:"#7a3628",roughness:.8}),chrome:new T.MeshStandardMaterial({color:"#cfd6df",metalness:.75,roughness:.3}),iron:new T.MeshStandardMaterial({color:"#6d757f",metalness:.7,roughness:.45}),olive:new T.MeshStandardMaterial({color:"#77825a",metalness:.35,roughness:.55}),magma:new T.MeshStandardMaterial({color:"#6a271d",emissive:"#2a0800",metalness:.5,roughness:.45}),ember:new T.MeshStandardMaterial({color:"#ff7a2a",emissive:"#c23c00",roughness:.6}),storm:new T.MeshStandardMaterial({color:"#34498a",emissive:"#0b1440",metalness:.65,roughness:.35}),gun:new T.MeshStandardMaterial({color:"#59626e",metalness:.6,roughness:.45}),rubber:new T.MeshStandardMaterial({color:"#1c1d21",roughness:.9}),bronze:new T.MeshStandardMaterial({color:"#a8743c",metalness:.55,roughness:.38}),leather:new T.MeshStandardMaterial({color:"#4a2a18",roughness:.85}),lace:new T.MeshStandardMaterial({color:"#e2b87a",roughness:.85}),scratch:new T.MeshStandardMaterial({color:"#3a302b",roughness:.9}),rust:new T.MeshStandardMaterial({color:"#94512a",roughness:.95}),silk:mat(p.silk||"#a3342a",.1,.7,{emissive:new T.Color(p.silk||"#a3342a"),emissiveIntensity:.25}),
+   guard:mat(p.guard,.7,.38,{emissive:gl.clone(),emissiveIntensity:ei*.35}),trim:mat(p.trim||"#d9b45a",.92,.24,{emissive:new T.Color(p.trim||"#d9b45a"),emissiveIntensity:.14}),elem:mat(p.elem||p.b2,.72,.3,{emissive:gl.clone(),emissiveIntensity:.1+vLv(L)*.006}),frost:mat("#cfeeff",.15,.12,{transparent:true,opacity:.38,depthWrite:false,emissive:new T.Color("#5fb8e8"),emissiveIntensity:.3}),rime:new T.MeshBasicMaterial({color:"#eefaff"}),ice:new T.MeshStandardMaterial({color:"#6cc4f5",emissive:"#0f4f86",emissiveIntensity:.6,metalness:.25,roughness:.08,transparent:true,opacity:.86}),wood:new T.MeshStandardMaterial({color:"#7a4e2c",roughness:.75}),obsidian:new T.MeshStandardMaterial({color:"#3a3447",emissive:"#0c0814",metalness:.6,roughness:.3}),crimson:new T.MeshStandardMaterial({color:"#c4123f",emissive:"#6e0420",metalness:.4,roughness:.35}),bark:new T.MeshStandardMaterial({color:"#8b7159",roughness:.82}),birch:new T.MeshStandardMaterial({color:"#c99f55",roughness:.55}),horn:new T.MeshStandardMaterial({color:"#2a201b",metalness:.2,roughness:.28}),venom:new T.MeshStandardMaterial({color:"#24462f",emissive:"#06200c",metalness:.55,roughness:.4}),red:new T.MeshStandardMaterial({color:"#d52b30",roughness:.6}),copper:new T.MeshStandardMaterial({color:"#c4744a",metalness:.65,roughness:.35}),copperL:new T.MeshStandardMaterial({color:"#e3a174",metalness:.65,roughness:.3}),copperD:new T.MeshStandardMaterial({color:"#8f4b2d",metalness:.6,roughness:.45}),oak:new T.MeshStandardMaterial({color:"#c58a43",roughness:.55}),hide:new T.MeshStandardMaterial({color:"#7a3628",roughness:.8}),chrome:new T.MeshStandardMaterial({color:"#cfd6df",metalness:.75,roughness:.3}),iron:new T.MeshStandardMaterial({color:"#6d757f",metalness:.7,roughness:.45}),olive:new T.MeshStandardMaterial({color:"#77825a",metalness:.35,roughness:.55}),magma:new T.MeshStandardMaterial({color:"#6a271d",emissive:"#2a0800",metalness:.5,roughness:.45}),ember:new T.MeshStandardMaterial({color:"#ff7a2a",emissive:"#c23c00",roughness:.6}),storm:new T.MeshStandardMaterial({color:"#34498a",emissive:"#0b1440",metalness:.65,roughness:.35}),gun:new T.MeshStandardMaterial({color:"#59626e",metalness:.6,roughness:.45}),rubber:new T.MeshStandardMaterial({color:"#1c1d21",roughness:.9}),bronze:new T.MeshStandardMaterial({color:"#a8743c",metalness:.55,roughness:.38}),leather:new T.MeshStandardMaterial({color:"#4a2a18",roughness:.85}),lace:new T.MeshStandardMaterial({color:"#e2b87a",roughness:.85}),scratch:new T.MeshStandardMaterial({color:"#3a302b",roughness:.9}),rust:new T.MeshStandardMaterial({color:"#94512a",roughness:.95}),silk:mat(p.silk||"#a3342a",.1,.7,{emissive:new T.Color(p.silk||"#a3342a"),emissiveIntensity:.25}),
    grip:mat(L==0?"#6b4a30":p.grip,.1,.8),wrap:mat(p.wrap,.4,.55),wood:mat("#7a5434",0,.85),
    gem:mat(p.gem,.2,.2,{emissive:new T.Color(p.gem),emissiveIntensity:.9}),
    rune:new T.MeshBasicMaterial({color:p.glow}),string:new T.MeshBasicMaterial({color:L>=6?p.glow:"#e8dccb"})}}
  const M=(g,m,x,y,z)=>{const o=new T.Mesh(g,m);if(x!==undefined)o.position.set(x,y,z);return o};
+ // a cut gem: crown and pavilion with flat facets, a glowing table, a metal setting and four prongs; faces +z (or -z with s=-1)
+ const GEM=(r,m,x,y,z,s=1)=>{const g=new T.Group(),R=r*1.18;
+  if(!m.gemF)m.gemF=mat(m.p.gem,.25,.15,{flatShading:true,emissive:new T.Color(m.p.gem),emissiveIntensity:.55});
+  const cr=new T.CylinderGeometry(R*.52,R,R*.5,8);cr.rotateX(Math.PI/2);cr.rotateZ(Math.PI/8);cr.translate(0,0,R*.25);g.add(new T.Mesh(cr,m.gemF));
+  const pv=new T.ConeGeometry(R,R*.55,8);pv.rotateX(-Math.PI/2);pv.rotateZ(Math.PI/8);pv.translate(0,0,-R*.27);g.add(new T.Mesh(pv,m.gemF));
+  const tb=new T.CircleGeometry(R*.3,8);tb.translate(0,0,R*.505);g.add(new T.Mesh(tb,m.rune));
+  const ring=new T.TorusGeometry(R*1.06,Math.max(.002,R*.14),4,16);g.add(new T.Mesh(ring,m.guard));
+  [1,3,5,7].forEach(k=>{const a=k*Math.PI/4,b=new T.BoxGeometry(R*.26,R*.26,R*.5);const q=new T.Mesh(b,m.guard);q.position.set(Math.cos(a)*R*.98,Math.sin(a)*R*.98,R*.2);q.rotation.z=a;g.add(q)});
+  g.position.set(x,y,z);if(s<0)g.rotation.y=Math.PI;return g};
  const BUILD={
   sword(L,m,t,G,a){const len=Math.min(236,130+L*5.3),tipY=250-len,hw=8+L*.4;
    const w=q=>a?hw*Math.min(1,q/(t<2?.12:.18))*edgeMul(a,q,t):(t<3?hw*Math.min(1,q/.12):hw*Math.min(1,q/.18)*(1+.22*Math.sin(Math.PI*q)));
@@ -1795,7 +1966,7 @@ function make3D(){
    else{const up=t>=3?236:248;[1,-1].forEach(g=>{const s=new T.Shape();s.moveTo(X(60),Y(264));s.bezierCurveTo(X(60+g*gw*.6),Y(267),X(60+g*gw*.9),Y(260),X(60+g*gw),Y(up));s.bezierCurveTo(X(60+g*gw*.8),Y(252),X(60+g*gw*.4),Y(250),X(60),Y(250));G.add(M(ext(s,.07,.02),m.guard))});
     if(t>=2)[1,-1].forEach(g=>G.add(M(new T.SphereGeometry(u(3.6),8,6),m.gem,X(60+g*gw),Y(up),0)));
     if(t>=5)[1,-1].forEach(g=>{const c=M(new T.ConeGeometry(u(4),u(26+t*2),6),m.guard,X(60+g*gw*.55),Y(252)+u(13+t),0);G.add(c)})}
-   if(L>=4)G.add(M(new T.OctahedronGeometry(u(4+t*.7)),m.gem,0,Y(257),.06));
+   if(L>=4)G.add(GEM(u(4+t*.7),m,0,Y(257),.06));
    G.add(M(vcyl(u(6),u(6),263,331),m.grip));
    if(L>=1)for(let i=0;i<4;i++){const r=M(new T.TorusGeometry(u(6.3),u(1.3),5,10),m.wrap,0,Y(270+i*16),0);r.rotation.x=Math.PI/2;G.add(r)}
    G.add(M(new T.IcosahedronGeometry(u(8+t*.6),1),m.guard,0,Y(339),0));
@@ -1808,7 +1979,7 @@ dagger(L,m,t,G,a){const len=Math.min(150,78+L*3.6),tipY=250-len,hw=9+L*.42;
    const gw=16+L*1.05,tip=t>=3?238:248;
    {const s=new T.Shape();s.moveTo(X(60-gw),Y(tip));s.quadraticCurveTo(X(60-gw*.6),Y(256),X(60),Y(256));s.quadraticCurveTo(X(60+gw*.6),Y(256),X(60+gw),Y(tip));s.quadraticCurveTo(X(60+gw*.5),Y(262),X(60),Y(262));s.quadraticCurveTo(X(60-gw*.5),Y(262),X(60-gw),Y(tip));G.add(M(ext(s,.06,.018),m.guard))}
    if(t>=2)[1,-1].forEach(g=>G.add(M(new T.SphereGeometry(u(3.2),8,6),m.gem,X(60+g*gw),Y(tip),0)));
-   if(L>=4)G.add(M(new T.OctahedronGeometry(u(3.6+t*.6)),m.gem,0,Y(258),.05));
+   if(L>=4)G.add(GEM(u(3.6+t*.6),m,0,Y(258),.05));
    G.add(M(vcyl(u(5),u(5),262,304),m.grip));
    if(L>=1)for(let i=0;i<3;i++){const r=M(new T.TorusGeometry(u(5.3),u(1.2),5,10),m.wrap,0,Y(270+i*12),0);r.rotation.x=Math.PI/2;G.add(r)}
    G.add(M(new T.OctahedronGeometry(u(9+t*.7)),m.guard,0,Y(313),0));
@@ -1822,7 +1993,7 @@ dagger(L,m,t,G,a){const len=Math.min(150,78+L*3.6),tipY=250-len,hw=9+L*.42;
    if(t>=3){const g=8+L*.9;[1,-1].forEach(k=>{const s=new T.Shape();s.moveTo(X(60),Y(hb-4));s.quadraticCurveTo(X(60+k*g*1.2),Y(hb-6),X(60+k*(g+10)),Y(hb-24-t*2));s.quadraticCurveTo(X(60+k*g*.7),Y(hb+2),X(60),Y(hb+10));G.add(M(ext(s,.025,.012),m.blade))})}
    if(t>=2)[[.35,-.5],[.15,-.62]].forEach(([dx,a])=>{const c=M(new T.CylinderGeometry(.008,.004,u(60),4),m.gem,X(66)+dx*.1,Y(hb+40),0);c.rotation.z=a*.4;G.add(c)});
    if(L>=6){const n=Math.min(5,L-5);for(let i=0;i<n;i++){const y=ty+hl*.28+i*(hl*.55/n);[1,-1].forEach(z=>G.add(M(new T.OctahedronGeometry(.02),m.rune,0,Y(y),z*.034)))}}
-   if(L>=4)G.add(M(new T.OctahedronGeometry(u(3.5+t*.5)),m.gem,0,Y(hb+7),u(6)));
+   if(L>=4)G.add(GEM(u(3.5+t*.5),m,0,Y(hb+7),u(6)));
    return 300},
   axe(L,m,t,G){const y0=96-L*1.2,hh=50+L*1.6,bw=28+L*.9;
    G.add(M(vcyl(u(5),u(5),y0+4,368,8),t==0?m.wood:m.grip));G.add(M(vcyl(u(6),u(6),360,372,8),m.guard));
@@ -1832,7 +2003,7 @@ dagger(L,m,t,G,a){const len=Math.min(150,78+L*3.6),tipY=250-len,hw=9+L*.42;
    if(t>=1)G.add(M(new T.ConeGeometry(u(5),u(14+L*1.1),6),m.blade,0,Y(y0)+u(7+L*.55),0));
    G.add(M(new T.BoxGeometry(u(18),u(hh+4),.13),m.guard,0,Y(y0+hh/2),0));
    if(L>=6){const n=Math.min(4,L-5);for(let i=0;i<n;i++)[1,-1].forEach(z=>G.add(M(new T.OctahedronGeometry(.022),m.rune,X(70+bw*.45),Y(y0+hh*.15+i*(hh*.7/Math.max(1,n-1))),z*.05)))}
-   if(L>=4)G.add(M(new T.OctahedronGeometry(u(4+t*.5)),m.gem,0,Y(y0+hh/2),.08));
+   if(L>=4)G.add(GEM(u(4+t*.5),m,0,Y(y0+hh/2),.08));
    return 330},
   hammer(L,m,t,G){const hw=26+L*1.3,hh=40+L*1.2,y0=Math.max(30,96-L*2.2);
    G.add(M(vcyl(u(5),u(5),y0+hh-6,370,8),t==0?m.wood:m.grip));G.add(M(vcyl(u(7),u(7),360,373,8),m.guard));
@@ -1843,7 +2014,7 @@ dagger(L,m,t,G,a){const len=Math.min(150,78+L*3.6),tipY=250-len,hw=9+L*.42;
    if(t>=5)[1,-1].forEach(k=>{const c=M(new T.ConeGeometry(u(9),u(18),6),m.guard,X(60+k*(hw+9)),Y(y0+hh/2),0);c.rotation.z=-k*Math.PI/2;G.add(c)});
    if(t>=6){const h=M(new T.TorusGeometry(u(hw*.7),u(2),6,24),m.rune,0,Y(y0-16),0);h.rotation.x=Math.PI/2;G.add(h)}
    if(L>=6){const n=Math.min(4,L-5);for(let i=0;i<n;i++)G.add(M(new T.OctahedronGeometry(.022),m.rune,n==1?0:X(60-hw*.55+i*(hw*1.1/Math.max(1,n-1))),Y(y0+hh*.72),d/2+.01))}
-   if(L>=4)G.add(M(new T.OctahedronGeometry(u(4.5+t*.6)),m.gem,0,Y(y0+hh*.4),d/2+.02));
+   if(L>=4)G.add(GEM(u(4.5+t*.6),m,0,Y(y0+hh*.4),d/2+.02));
    return 320},
   bow(L,m,t,G){const ty=Math.max(14,58-L*2.2),by=Math.min(366,322+L*2.2),bx=24-L*.5,sx=74,lw=6+L*.22;
    const P3=(x,y)=>V(X(x),Y(y),0);
@@ -1854,7 +2025,7 @@ dagger(L,m,t,G,a){const len=Math.min(150,78+L*3.6),tipY=250-len,hw=9+L*.42;
    const hd=M(new T.ConeGeometry(.03,.09,5),m.blade,X(9),0,0);hd.rotation.z=Math.PI/2;ar.add(hd);const ag=new T.Group();ar.position.set(-X(50),0,0);ag.name="arrow";ar.name="";ag.add(ar);ag.rotation.z=-Math.PI/2;ag.scale.set(2,1.4,1.4);ag.position.set(X(102),Y(190),.03);G.add(ag);ar.position.y=0;ar.children.forEach(c=>c.position.y=0);
    G.add(M(new T.BoxGeometry(u(14),u(44),.09),m.guard,X(61),Y(190),0));
    if(L>=6){const n=Math.min(6,L-5);for(let i=0;i<n;i++){const q=(i+1)/(n+1)*.8+.1,a=i%2?by:ty,b=i%2?204:176,y=a+(b-a)*q,x=sx*(1-q)*(1-q)+2*bx*q*(1-q)+62*q*q;G.add(M(new T.OctahedronGeometry(.022),m.rune,X(x),Y(y),.03))}}
-   if(L>=4)G.add(M(new T.OctahedronGeometry(u(3.5+t*.5)),m.gem,X(61),Y(172),.06));
+   if(L>=4)G.add(GEM(u(3.5+t*.5),m,X(61),Y(172),.06));
    return 190}};
  // a ground blade: zero thickness along the whole outline, rising over a bevel of width W to half-thickness th
  const inPoly=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[ax,ay]=p[i],[bx,by]=p[j];if(ay>y!=by>y&&x<(bx-ax)*(y-ay)/(by-ay)+ax)c=!c}return c};
@@ -1897,7 +2068,7 @@ dagger(L,m,t,G,a){const len=Math.min(150,78+L*3.6),tipY=250-len,hw=9+L*.42;
    else if(o.k=="trim"){solid(o,o.d||.04,.006,.003,st?m.trim:m.guard)}
    else if(o.k=="gem"){const shaftGem=(t=="axe"||t=="hammer"||t=="spear")&&o.y>(t=="spear"?f.base:190);
     const z=o.z!==undefined?o.z:shaftGem?.062:t=="hammer"?[.245,.255,.31,.24,.3,.25][hs]:t=="axe"?(o.y<190?.14:.062):t=="bow"?.09:(t=="sword"||t=="dagger")&&o.y<245?.056:.085;
-    [1,-1].forEach(s=>{const flush=blades.find(b=>inPoly(o.x,o.y,b.pts)),q=M(new T.OctahedronGeometry(u(o.r)),m.gem,X(o.x),Y(o.y),s*(flush?edge(flush)[0]*.8:z));if(flush)q.scale.z=.4;G.add(q)})}
+    [1,-1].forEach(s=>{const flush=blades.find(b=>inPoly(o.x,o.y,b.pts)),q=GEM(u(o.r),m,X(o.x),Y(o.y),s*(flush?edge(flush)[0]*.8:z),s);if(flush)q.scale.z=.5;G.add(q)})}
    else if(o.k=="shaft"){const r=u(o.r)*1.3;G.add(M(vcyl(r,r,o.y1,o.y2,12),m.grip));for(let j=0;j<5;j++){const y=o.y2-54+j*9;G.add(M(vcyl(r*1.14,r*1.14,y,y+3,12),m.wrap))}}
    else if(o.k=="string")G.add(M(new T.CylinderGeometry(.008,.008,Y(o.y1)-Y(o.y2),4),m.string,X(o.x),(Y(o.y1)+Y(o.y2))/2,0));
    else if(o.k=="arrow"){const ar=new T.Group();ar.name="arrow";const sh=M(new T.CylinderGeometry(.016,.016,u(76),8),m.guard,X(50),0,0);sh.rotation.z=Math.PI/2;ar.add(sh);const hd=M(new T.ConeGeometry(.055,.15,8),m.blade,X(9),0,0);hd.rotation.z=Math.PI/2;ar.add(hd);ar.position.set(0,Y(190),.11);G.add(ar)}
@@ -1906,10 +2077,10 @@ dagger(L,m,t,G,a){const len=Math.min(150,78+L*3.6),tipY=250-len,hw=9+L*.42;
     const cord=new T.CatmullRomCurve3(Array.from({length:121},(_,j)=>{const q=.05+.9*j/120,an=q*Math.PI*2*4.5;return new T.Vector3(cx+Math.cos(an)*waist(q)*1.03,bot+len*q,Math.sin(an)*waist(q)*1.03)}));
     G.add(M(new T.TubeGeometry(cord,160,r*.15,6),m.lace));
     [bot,top].forEach(y=>G.add(M(new T.CylinderGeometry(r*1.09,r*1.09,u(4),24),m.trim,cx,y,0)))}
-   else if(o.k=="barrel"){const A=new T.Vector3(X(o.a[0]),Y(o.a[1]),o.za||0),B=new T.Vector3(X(o.b[0]),Y(o.b[1]),o.zb||0),v=B.clone().sub(A),len=v.length(),dir=v.normalize(),mat=/^(oak|hide|chrome|iron|red|copper|copperL|copperD|venom|birch|horn|rubber|obsidian|crimson)$/.test(o.c)?m[o.c]:o.c=="magma"?m.magma:o.c=="storm"?m.storm:o.c=="olive"?m.olive:o.c=="bronze"?m.bronze:o.c=="gun"?m.gun:m.guard;
+   else if(o.k=="barrel"){const A=new T.Vector3(X(o.a[0]),Y(o.a[1]),o.za||0),B=new T.Vector3(X(o.b[0]),Y(o.b[1]),o.zb||0),v=B.clone().sub(A),len=v.length(),dir=v.normalize(),mat=/^(oak|hide|chrome|iron|red|copper|copperL|copperD|venom|birch|horn|rubber|obsidian|crimson|bark)$/.test(o.c)?m[o.c]:o.c=="magma"?m.magma:o.c=="storm"?m.storm:o.c=="olive"?m.olive:o.c=="bronze"?m.bronze:o.c=="gun"?m.gun:m.guard;
     const put=(geo,mt,at)=>{const q=M(geo,mt);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);q.position.copy(at);G.add(q)};
     put(new T.CylinderGeometry(u(o.r2),u(o.r1),len,24),mat,A.clone().lerp(B,.5));if(!o.leg)put(new T.CylinderGeometry(u(o.r2)*.6,u(o.r2)*.6,.006,20),m.scratch,B.clone().addScaledVector(dir,.004))}
-   else if(o.k=="wheel")(o.off?[1,-1]:[1]).forEach(s=>solid(o,o.th||.06,.012,.008,/^(oak|hide|chrome|iron|red|copper|copperL|copperD|venom|birch|horn|rubber|obsidian|crimson)$/.test(o.m)?m[o.m]:o.m=="magma"?m.magma:o.m=="ember"?m.ember:o.m=="storm"?m.storm:o.m=="olive"?m.olive:o.m=="gun"?m.gun:o.m=="rubber"?m.rubber:o.m=="wood"?m.wood:m.trim,s*u(o.off)));
+   else if(o.k=="wheel")(o.off?[1,-1]:[1]).forEach(s=>solid(o,o.th||.06,.012,.008,/^(oak|hide|chrome|iron|red|copper|copperL|copperD|venom|birch|horn|rubber|obsidian|crimson|bark)$/.test(o.m)?m[o.m]:o.m=="magma"?m.magma:o.m=="ember"?m.ember:o.m=="storm"?m.storm:o.m=="olive"?m.olive:o.m=="gun"?m.gun:o.m=="rubber"?m.rubber:o.m=="wood"?m.wood:m.trim,s*u(o.off)));
    else if(o.k=="shard")ball(o,m.rune,1);
    else if(o.k=="ray")solid(o,.012,.006,.002,m.rune,-.08);
    else if(o.k=="wood")solid(o,o.d||.1,.02,.012,m.wood);
@@ -2243,7 +2414,7 @@ $("bragBtn").addEventListener("click",openBrag);$("bragNow").addEventListener("c
 $("rackBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-slot]");if(b)rackTap(+b.dataset.slot)});
 $("bless").addEventListener("click",()=>{if(busy)return;S.bless=!S.bless;save();render()});
 $("toolOpt").addEventListener("click",()=>{if(busy)return;openSheet("tool")});$("toolEquip").addEventListener("click",toolEquip);$("bookCode").addEventListener("click",openCode);$("codeTop").addEventListener("click",()=>{audio();openCode()});$("codeCopy").addEventListener("click",copyCode);$("codeLoad").addEventListener("click",loadCode);$("codeIn").addEventListener("input",()=>{codeArm=0;$("codeLoad").classList.remove("arm");$("codeLoad").textContent="이 코드로 이어하기"});$("noticeGo").addEventListener("click",()=>{$("notice").hidden=true;try{localStorage.setItem(NOTICE,"1")}catch(e){}openCode()});$("noticeOk").addEventListener("click",()=>{$("notice").hidden=true;try{localStorage.setItem(NOTICE,"1")}catch(e){}});$("hpopGo").addEventListener("click",()=>{$("hpop").hidden=true;toolEquip()});$("toolTake").addEventListener("click",toolTake);
-$("charmOpt").addEventListener("click",()=>{if(busy)return;if(S.charms==0){openSheet("shop");return}S.useCharm=!S.useCharm;toast(S.useCharm?"부적을 자동으로 써요":"부적을 아껴 둘게요");save();render()});
+$("charmOpt").addEventListener("click",()=>{if(busy)return;if(S.charms+S.dcharms==0){openSheet("shop");return}S.useCharm=!S.useCharm;toast(S.useCharm?"부적을 자동으로 써요":"부적을 아껴 둘게요");save();render()});
 $("snd").addEventListener("click",()=>{S.sound=!S.sound;$("snd").innerHTML=SPK(S.sound);if(S.sound){audio();SFX.strike(.6)}save()});
 function openSheet(id){$(id).hidden=false;if(id=="book")renderBook();render()}
 $("vaultBtn").addEventListener("click",()=>openSheet("vault"));
@@ -2253,6 +2424,19 @@ $("odds").addEventListener("click",()=>{if(busy)return;bookTab=S.cur.t;openSheet
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button[data-tab]");if(!b)return;bookTab=b.dataset.tab;renderBook()});
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{$(b.dataset.close).hidden=true;resetArm=0;vArm=-1;$("reset").classList.remove("arm");$("reset").textContent="처음부터 다시 하기"}));
 document.querySelectorAll(".sheet").forEach(s=>s.addEventListener("click",e=>{if(e.target===s)s.hidden=true}));
+let stoneSel=null;
+function renderStone(){const c=S.cur,ok=c.L>=1&&!busy,ta=S.tool&&S.tool.a;
+ if(stoneSel&&(stoneSel==c.a||!ATTR[stoneSel]))stoneSel=null;
+ $("stonePick").innerHTML=ATTRS.map(a=>'<button data-a="'+a+'" class="'+(a==stoneSel?"on":"")+'" style="color:'+palOf(a,28).tint+(a==stoneSel?";border-color:"+palOf(a,28).tint:"")+'"'+(!ok||a==c.a?" disabled":"")+">"+ATTR[a].n+(a==ta&&S.tool.L>=RES_L?"<small>공명</small>":a==c.a?"<small>지금</small>":"")+"</button>").join("");
+ $("stoneWhat").textContent=!ok?(c.L<1?"+1 이상인 무기만 바꿀 수 있어요":"강화가 끝나면 바꿀 수 있어요"):stoneSel?"+"+c.L+" "+wn(c)+" → "+wname(c.t,c.L,stoneSel):"바꿀 속성을 골라 주세요";
+ $("stoneG").textContent=fmt(STONE_G)+"G";$("stoneG").disabled=!ok||!stoneSel||S.gold<STONE_G;$("stoneF").textContent="조각 "+STONE_F+"개";$("stoneF").disabled=!ok||!stoneSel||S.frags<STONE_F}
+function useStone(byFrag){const c=S.cur,a=stoneSel;if(busy||c.L<1||!a||a==c.a)return;if(byFrag){if(S.frags<STONE_F)return;S.frags-=STONE_F}else{if(S.gold<STONE_G)return;S.gold-=STONE_G}
+ const from=wn(c);c.a=a;stoneSel=null;const cr=S.codex[c.t][a];if(cr)cr[tierOf(c.L)]=true;S.st.stones=(S.st.stones|0)+1;
+ SC.redraw();if(SC.rack)SC.rack();SFX.save();restart($("flash"),"go");toast(from+" → "+wn(c)+(resOn(c)?" · 강화망치와 공명해요!":""),2800);save();render()}
+$("stonePick").addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(!b||b.disabled)return;stoneSel=b.dataset.a;renderStone()});
+$("stoneG").addEventListener("click",()=>useStone(false));$("stoneF").addEventListener("click",()=>useStone(true));
+$("buyDG").addEventListener("click",()=>{if(S.gold<DCHARM_G)return;S.gold-=DCHARM_G;S.dcharms++;SFX.coin();toast("하락 방지 부적을 1장 샀어요");save();render()});
+$("buyDF").addEventListener("click",()=>{if(S.frags<DCHARM_F)return;S.frags-=DCHARM_F;S.dcharms++;SFX.save();toast("조각으로 하락 방지 부적을 만들었어요");save();render()});
 $("buyG").addEventListener("click",()=>{if(S.gold<CHARM_G)return;S.gold-=CHARM_G;S.charms++;SFX.coin();toast("부적을 1장 샀어요");save();render()});
 $("buyF").addEventListener("click",()=>{if(S.frags<CHARM_F)return;S.frags-=CHARM_F;S.charms++;SFX.save();toast("조각으로 부적을 만들었어요");save();render()});
 $("reset").addEventListener("click",()=>{const r=$("reset");if(!resetArm){resetArm=1;r.classList.add("arm");r.textContent="정말요? 한 번 더 누르면 기록과 보관소가 모두 지워져요";return}
