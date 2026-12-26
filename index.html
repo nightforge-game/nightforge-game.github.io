@@ -190,7 +190,7 @@ tr.cur td{color:var(--gold);font-weight:700}
 #bragBtn{align-self:center;background:#3a2412;border:1px solid #8a5a2a;color:#ffd3a0;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;min-height:32px}
 #bragNow{position:absolute;right:12px;bottom:12px;z-index:8;background:linear-gradient(180deg,#ffe066,#f5b800);color:#3a2400;border-radius:999px;padding:10px 16px;font-weight:900;font-size:15px;box-shadow:0 4px 16px rgba(0,0,0,.4);opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity .3s,transform .3s}
 #bragNow.on{opacity:1;transform:none;pointer-events:auto}
-#bragImg{display:block;width:100%;max-width:360px;aspect-ratio:1080/1350;margin:10px auto;border-radius:16px;background:#120d0b;border:1px solid var(--line);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+#bragImg{display:block;width:100%;max-width:360px;aspect-ratio:1/1;margin:10px auto;border-radius:16px;background:#120d0b;border:1px solid var(--line);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .msg{background:var(--panel);border-radius:12px;padding:10px 12px;color:var(--ink)!important;-webkit-user-select:text;user-select:text}
 .bragRow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:10px 0}
 .bragRow button{min-height:50px;border-radius:14px;font-weight:900;font-size:15px;background:#3a2a22}
@@ -1595,22 +1595,25 @@ const bragText=()=>{const w=S.cur;return"밤의 대장간에서 +"+w.L+" "+wn(w)
 function bragUI(){const canSh=!!(dlNS||navigator.share);$("bragSave").hidden=!canSh;$("bragMsg").textContent=bragLink();$("bragHint").textContent=kakaoOK?"친구한테 자랑하기를 누르면 카카오톡이 열려요. 단톡방을 고르면 무기 사진과 게임하기 버튼이 든 카드가 가요.":canSh?"친구한테 자랑하기를 누르면 자랑 문구와 게임 링크가 복사되고, 무기 사진 공유 창이 떠요. 카카오톡 단톡방에 사진을 보낸 뒤, 입력창을 길게 눌러 붙여넣기 하면 링크도 함께 가요. 친구는 링크를 눌러 바로 게임을 할 수 있어요.":"카드를 길게 눌러 사진에 저장해 단톡방에 보내고, 문구와 링크만 복사로 링크도 함께 보내 주세요."}
 function loadImg(src){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src})}
 function wrapText(c,txt,x,y,maxW,lh){const words=txt.split(" ");let line="",lines=[];words.forEach(w=>{const t=line?line+" "+w:w;if(c.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t});lines.push(line);lines.forEach((l,i)=>c.fillText(l,x,y+i*lh));return lines.length}
-async function makeCard(noImg){const w=S.cur,p=pw(w),CW=1080,CH=1350,c=document.createElement("canvas");c.width=CW;c.height=CH;const g=c.getContext("2d");
+async function makeCard(noImg){const w=S.cur,p=pw(w),CW=1080,CH=1080,c=document.createElement("canvas");c.width=CW;c.height=CH;const g=c.getContext("2d");
  try{await document.fonts.ready}catch(e){}
  let bg=g.createRadialGradient(CW/2,CH*.95,40,CW/2,CH*.8,CH*.9);bg.addColorStop(0,"#6a2a10");bg.addColorStop(.35,"#2a120b");bg.addColorStop(1,"#120d0b");g.fillStyle=bg;g.fillRect(0,0,CW,CH);
  const au=g.createRadialGradient(CW/2,CH*.45,20,CW/2,CH*.45,CW*.55);au.addColorStop(0,w.L<3?"rgba(255,150,80,.18)":p.glow+"66");au.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=au;g.fillRect(0,0,CW,CH);
- g.textAlign="center";g.fillStyle="#ffcf9a";g.font='44px "Black Han Sans",sans-serif';g.fillText("밤의 대장간",CW/2,110);
+ g.textAlign="center";g.fillStyle="#ffcf9a";g.font='44px "Black Han Sans",sans-serif';g.fillText("밤의 대장간",CW/2,92);
  // weapon
- if(!noImg)try{const svg=weaponSVG(w.t,w.L,false,w.a).replace(/<g class="heat"[\s\S]*?<\/g>/g,"").replace("<svg ",'<svg width="520" height="1646" ');
+ // KakaoTalk shows the feed picture as a square, so the card is square and everything sits well inside it
+ if(!noImg)try{let svg=weaponSVG(w.t,w.L,false,w.a).replace(/<g class="heat"[\s\S]*?<\/g>/g,"");
+  let [vx,vy,vw,vh]=svg.match(/viewBox="([^"]*)"/)[1].split(" ").map(Number);if(/overflow="visible"/.test(svg.slice(0,200))){vx=-30;vw=180}
+  const H=575,W=H*vw/vh;svg=svg.replace(/viewBox="[^"]*"/,'viewBox="'+[vx,vy,vw,vh].join(" ")+'"').replace("<svg ",'<svg width="'+Math.round(W*2)+'" height="'+H*2+'" ');
   const img=await loadImg("data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg));
-  auraDraw(g,CW/2,581,823,w.L,w.a,1.3,false);g.save();if(w.L>=2){g.shadowColor=p.glow;g.shadowBlur=20+w.L*3}g.drawImage(img,CW/2-130,170,260,823);g.restore()}catch(e){}
+  auraDraw(g,CW/2,403,H,w.L,w.a,1,false);g.save();if(w.L>=2){g.shadowColor=p.glow;g.shadowBlur=20+w.L*3}g.drawImage(img,CW/2-W/2,115,W,H);g.restore()}catch(e){}
  // sparkles
- g.globalCompositeOperation="lighter";for(let i=0;i<20+w.L*4;i++){const x=CW/2+(Math.random()-.5)*(300+w.L*20),y=200+Math.random()*820,r=1.5+Math.random()*3.5;g.globalAlpha=.3+Math.random()*.6;g.fillStyle=w.L<2?"#ff9a50":p.glow;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ g.globalCompositeOperation="lighter";for(let i=0;i<20+w.L*4;i++){const x=CW/2+(Math.random()-.5)*(300+w.L*20),y=150+Math.random()*600,r=1.5+Math.random()*3.5;g.globalAlpha=.3+Math.random()*.6;g.fillStyle=w.L<2?"#ff9a50":p.glow;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
  g.globalAlpha=1;g.globalCompositeOperation="source-over";
  // text
- g.shadowColor=p.tint;g.shadowBlur=30;g.fillStyle=p.tint;g.font='150px "Black Han Sans",sans-serif';g.fillText("+"+w.L,CW/2,1140);g.shadowBlur=0;
- g.fillStyle="#f6ece2";g.font='900 58px "Noto Sans KR",sans-serif';g.fillText(wn(w),CW/2,1230);
- g.fillStyle="#b9a597";g.font='700 34px "Noto Sans KR",sans-serif';g.fillText((w.a?attrName(w.a)+" 속성 · ":"")+"최고 기록 +"+S.best+" · 강화 "+S.st.tries.toLocaleString("ko-KR")+"번",CW/2,1295);
+ g.shadowColor=p.tint;g.shadowBlur=30;g.fillStyle=p.tint;g.font='150px "Black Han Sans",sans-serif';g.fillText("+"+w.L,CW/2,875);g.shadowBlur=0;
+ g.fillStyle="#f6ece2";g.font='900 58px "Noto Sans KR",sans-serif';g.fillText(wn(w),CW/2,962);
+ g.fillStyle="#b9a597";g.font='700 34px "Noto Sans KR",sans-serif';g.fillText((w.a?attrName(w.a)+" 속성 · ":"")+"최고 기록 +"+S.best+" · 강화 "+S.st.tries.toLocaleString("ko-KR")+"번",CW/2,1022);
  return await new Promise(r=>c.toBlob(b=>r(b),"image/png"))}
 async function openBrag(){if(busy)return;audio();$("bragNow").classList.remove("on");
  $("bragTitle").textContent="+"+S.cur.L+" "+wn(S.cur);$("bragMsg").textContent=bragText();$("bragImg").removeAttribute("src");$("bragImg").alt="자랑 카드를 만드는 중";bragUI();openSheet("brag");
@@ -1625,7 +1628,7 @@ let kImg=null,kFor=null;
 function kakaoPre(){const b=bragBlob;if(!b||kFor===b)return kImg;kFor=b;kImg=Kakao.Share.uploadImage({file:[new File([b],"brag.png",{type:"image/png"})]}).then(r=>r.infos.original.url).catch(e=>{kFor=null;throw e});return kImg}
 async function kakaoBrag(){const w=S.cur;if(!bragBlob)bragBlob=await makeCard();
  const img=await kakaoPre();
- await Kakao.Share.sendDefault({objectType:"feed",content:{title:"+"+w.L+" "+wn(w)+" 완성!",description:"내 최고 기록 +"+S.best+". 너는 몇 강까지 갈 수 있어?",imageUrl:img,link:{mobileWebUrl:GAME_URL,webUrl:GAME_URL}},buttons:[{title:"게임하기",link:{mobileWebUrl:GAME_URL,webUrl:GAME_URL}}]})}
+ await Kakao.Share.sendDefault({objectType:"feed",content:{title:"+"+w.L+" "+wn(w)+" 완성!",description:"내 최고 기록 +"+S.best+". 너는 몇 강까지 갈 수 있어?",imageUrl:img,imageWidth:1080,imageHeight:1080,link:{mobileWebUrl:GAME_URL,webUrl:GAME_URL}},buttons:[{title:"게임하기",link:{mobileWebUrl:GAME_URL,webUrl:GAME_URL}}]})}
 async function bragGo(){if(kakaoOK){try{toast("카카오톡을 여는 중이에요");await kakaoBrag();return}catch(e){toast("카카오톡 공유가 안 돼서 사진 공유로 바꿨어요",2600)}}
  const p=copyNow(bragLink());await bragSave(true);const ok=await p;if(ok)setTimeout(()=>toast("문구와 링크도 복사해 뒀어요. 사진을 보낸 뒤 단톡방에 붙여 넣으세요",3200),dlNS?2700:0);else toast("아래 문구를 길게 눌러 복사해 주세요",2600)}
 async function bragCopy(){const t=bragLink();try{await navigator.clipboard.writeText(t);toast("문구와 링크를 복사했어요. 단톡방에 붙여 넣으세요",2400)}catch(e){const m=$("bragMsg");const r=document.createRange();r.selectNodeContents(m);const s=getSelection();s.removeAllRanges();s.addRange(r);toast("문구를 길게 눌러 복사해 주세요",2400)}}
